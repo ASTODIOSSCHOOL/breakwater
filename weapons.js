@@ -24,6 +24,39 @@
     { id: 'heavy', name: 'HEAVY', prim: 'anvil', sec: 'warden', blurb: 'Anvil 240 / Warden P11' },
     { id: 'insurgent', name: 'IRREGULAR', prim: 'dravik', sec: 'warden', blurb: 'Dravik 74 / Warden P11' }
   ];
+  BW.ATTACHMENTS = {
+    optic: [
+      { id: 'factory', name: 'Factory sights', detail: 'No handling penalty.' },
+      { id: 'reflex', name: 'Reflex optic', detail: 'Faster, steadier sight picture.' },
+      { id: 'prism', name: 'Prism optic', detail: 'More magnification, slower aim.' }
+    ],
+    muzzle: [
+      { id: 'factory', name: 'Factory muzzle', detail: 'No handling penalty.' },
+      { id: 'compensator', name: 'Compensator', detail: 'Reduces vertical recoil.' },
+      { id: 'suppressor', name: 'Suppressor', detail: 'Keeps shots quieter, trims range.' }
+    ],
+    magazine: [
+      { id: 'factory', name: 'Standard magazine', detail: 'Factory capacity and reload.' },
+      { id: 'extended', name: 'Extended magazine', detail: 'More rounds, slower handling.' },
+      { id: 'quick', name: 'Quick magazine', detail: 'Faster reload, fewer rounds.' }
+    ]
+  };
+  BW.configureWeapon = function (id, selections) {
+    const base = W[id] || W.corvus, weapon = Object.assign({}, base, { dmg: base.dmg.slice(), range: base.range.slice(), sp: base.sp.slice(), rec: base.rec.slice() });
+    selections = selections || {};
+    for (const slot of Object.keys(BW.ATTACHMENTS)) {
+      const option = BW.ATTACHMENTS[slot].find(a => a.id === selections[slot]);
+      if (!option || option.id === 'factory') continue;
+      if (slot === 'optic' && option.id === 'reflex') { weapon.ads *= 0.92; weapon.sp[1] *= 0.88; }
+      if (slot === 'optic' && option.id === 'prism') { weapon.ads *= 1.16; weapon.fov = Math.max(15, weapon.fov - 8); weapon.range[1] *= 1.08; }
+      if (slot === 'muzzle' && option.id === 'compensator') { weapon.rec[0] *= 0.78; weapon.rec[1] *= 0.9; }
+      if (slot === 'muzzle' && option.id === 'suppressor') { weapon.noise = 0.42; weapon.range[1] *= 0.9; }
+      if (slot === 'magazine' && option.id === 'extended') { weapon.mag = Math.ceil(weapon.mag * 1.3); weapon.reload *= 1.12; weapon.empty *= 1.12; weapon.move *= 0.97; }
+      if (slot === 'magazine' && option.id === 'quick') { weapon.mag = Math.max(1, Math.floor(weapon.mag * 0.9)); weapon.reload *= 0.78; weapon.empty *= 0.78; }
+    }
+    weapon.attachments = Object.assign({}, selections);
+    return weapon;
+  };
 
   // ------------------------------------------------------------------ geometry builder with per-vertex colour / metalness / roughness
   const MT = BW.GMAT = {

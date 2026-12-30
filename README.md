@@ -28,9 +28,13 @@ The window that `start.bat` opens keeps its own browser profile in `%LOCALAPPDAT
 
 ## Operations and loadouts
 
-Choose Breakwater, Ironworks, or Saltline on the Play screen before deploying. Each operation has its own layout, cover, capture points, spawn lanes, and minimap.
+Choose Breakwater or DUMBO Blocks on the Play screen before deploying. DUMBO Blocks adapts community-mapped streets and building footprints from Brooklyn, New York into a playable arena, with authored cover, capture points, spawn lanes, and a matching minimap.
 
-The Loadout screen includes six ready-made classes and independent primary and sidearm selectors. Three sidearms are available: the Warden P11, automatic Rivet K9, and hard-hitting Morrow .44. Weapon choices are saved with the rest of the local setup.
+The Loadout screen includes six ready-made classes, independent primary and sidearm choices, and a gunsmith for each weapon. Choose an optic, muzzle, and magazine; each changes weapon handling in play. The build saves automatically with the rest of the local setup. Three sidearms are available: the Warden P11, automatic Rivet K9, and hard-hitting Morrow .44.
+
+### Map data and attribution
+
+DUMBO Blocks is an adapted and simplified use of OpenStreetMap building-footprint and street data. © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The local geometry extract is in `community-map-data.js`.
 
 ## Controls
 
@@ -66,7 +70,7 @@ Everything sits in one flat folder and loads as plain scripts, so there is no bu
 | `weapons.js`, `viewmodel.js` | Weapon stats and models, first-person animation |
 | `effects.js`, `audio.js` | Particles, decals and explosions; synthesised sound and music |
 | `render.js`, `textures.js` | Renderer, lighting, sky, post-processing, procedural materials |
-| `level.js`, `levelmesh.js`, `nav.js`, `physics.js` | Map layout, map mesh, navigation, collision |
+| `level.js`, `community-map-data.js`, `community-maps.js`, `levelmesh.js`, `nav.js`, `physics.js` | Map layout, attributed community data, map mesh, navigation, collision |
 | `bake.js`, `lightmap.js` | Offline path tracer and its result |
 | `three.bundle.js` | Three.js r188 (MIT, see `three.LICENSE.txt`) |
 

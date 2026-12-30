@@ -76,6 +76,7 @@ i { font-style: normal; }
 .xp > div.gain { background: #fff; }
 .page { position: absolute; left: 7rem; right: 7rem; top: 14.5rem; bottom: 8.4rem; opacity: 0; visibility: hidden; transform: translateX(-1.4rem); transition: opacity .2s, transform .35s var(--ease), visibility 0s .2s; }
 .page.on { opacity: 1; visibility: visible; transform: none; transition: opacity .3s, transform .45s var(--ease); }
+.page[data-p="loadout"] { overflow-y: auto; scrollbar-color: rgba(224, 232, 236, .35) transparent; scrollbar-width: thin; }
 .foot { position: absolute; left: 7rem; right: 7rem; bottom: 3.4rem; display: flex; gap: 2.6rem; align-items: center; color: var(--mut); font-size: 1.45rem; }
 .foot span { display: flex; align-items: center; gap: .9rem; }
 .foot em { margin-left: auto; font-style: normal; }
@@ -141,16 +142,22 @@ i { font-style: normal; }
 .lo.on .gun { opacity: .92; filter: invert(1) brightness(.35); }
 .lo-r { position: absolute; left: 44rem; right: 0; top: 0; bottom: 0; }
 .lo-head { display: flex; align-items: flex-end; justify-content: space-between; }
-.lo-head h2 { font-weight: 700; font-size: 6.4rem; line-height: .95; }
+.lo-head h2 { font-weight: 700; font-size: 5.2rem; line-height: .95; }
 .lo-head p { color: var(--amber); font-size: 1.8rem; font-weight: 600; margin-top: .8rem; }
 .lo-head span { text-wrap: balance; max-width: 34rem; text-align: right; color: var(--mut); font-size: 1.7rem; line-height: 1.4; }
-.lo-art { position: relative; height: 31rem; margin: 1.6rem 0 1.4rem; overflow: hidden; background: linear-gradient(180deg, rgba(20, 30, 38, .55), rgba(9, 13, 17, .75)); box-shadow: inset 0 0 0 1px var(--line); perspective: 90rem; }
+.lo-weaponbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1rem; }
+.lo-slots { display: flex; gap: .5rem; }
+.lo-slot { min-width: 10rem; padding: .8rem 1rem !important; text-align: center; font-weight: 700 !important; letter-spacing: .06em; color: var(--mut) !important; background: rgba(9, 13, 17, .75) !important; box-shadow: inset 0 0 0 1px var(--line); }
+.lo-slot.on { color: #14100a !important; background: var(--amber) !important; }
+.lo-weaponbar .weapon-slot { flex: 1; justify-content: flex-end; }
+.lo-weaponbar .weapon-slot select { width: min(27rem, 70%); }
+.lo-art { position: relative; height: min(20rem, 27vh); min-height: 13rem; margin: 1.1rem 0 1.2rem; overflow: hidden; background: linear-gradient(180deg, rgba(20, 30, 38, .55), rgba(9, 13, 17, .75)); box-shadow: inset 0 0 0 1px var(--line); perspective: 90rem; }
 .lo-art::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(224, 232, 236, .07) 0 1px, transparent 1px 6rem), repeating-linear-gradient(0deg, rgba(224, 232, 236, .07) 0 1px, transparent 1px 6rem); -webkit-mask-image: radial-gradient(70% 90% at 50% 55%, #000 20%, transparent); mask-image: radial-gradient(70% 90% at 50% 55%, #000 20%, transparent); }
 .lo-art .chart { position: absolute; left: 0; right: 0; bottom: 0; --c: rgba(224, 232, 236, .28); }
 .lo-art .gun { position: absolute; inset: 1.2rem 2rem 1.8rem; filter: drop-shadow(0 2.4rem 2rem rgba(0, 0, 0, .6)); transition: transform .12s linear; }
 .lo-art .gun.in { animation: gunin .5s var(--ease); }
 @keyframes gunin { from { opacity: 0; transform: translateX(-6rem) scale(.96); } }
-.lo-b { display: grid; grid-template-columns: 1fr 34rem; gap: 4rem; }
+.lo-b { display: grid; grid-template-columns: minmax(0, 1fr) minmax(28rem, 35rem); gap: 2rem; }
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 3.4rem; align-content: start; }
 .stat { font-size: 1.55rem; }
 .stat div:first-child { display: flex; justify-content: space-between; margin-bottom: .6rem; }
@@ -169,6 +176,17 @@ i { font-style: normal; }
 .weapon-slot select { width: 22rem; padding: .75rem 1rem; border: 1px solid var(--line2); border-radius: 0; color: var(--ink); background: rgba(9, 13, 17, .9); font: inherit; color-scheme: dark; }
 .weapon-slot select:hover { border-color: var(--amber); }
 .weapon-slot option { color: var(--ink); background: #10171c; }
+#lo-weapon { min-width: 0; }
+.gunsmith { display: flex; flex-direction: column; gap: .65rem; }
+.gunsmith-head { display: flex; justify-content: space-between; gap: .6rem; align-items: baseline; color: var(--amber); font-size: 1.45rem; letter-spacing: .09em; }
+.gunsmith-head span { max-width: 72%; overflow: hidden; color: var(--mut); font-size: 1.15rem; letter-spacing: 0; text-overflow: ellipsis; white-space: nowrap; }
+.att-slot { display: grid; grid-template-columns: 8.2rem minmax(0, 1fr); align-items: center; gap: .2rem .8rem; padding: .45rem .7rem; background: rgba(9, 13, 17, .55); box-shadow: inset 0 0 0 1px var(--line); }
+.att-slot > span { grid-row: 1 / 3; color: var(--mut); font-size: 1.25rem; font-weight: 700; letter-spacing: .08em; }
+.att-slot select { min-width: 0; width: 100%; padding: .5rem .7rem; border: 1px solid var(--line2); color: var(--ink); background: #10171c; font: inherit; font-size: 1.35rem; color-scheme: dark; }
+.att-slot select:focus-visible { outline: .2rem solid var(--amber); outline-offset: .1rem; }
+.att-slot small { overflow: hidden; color: var(--mut); font-size: 1.12rem; text-overflow: ellipsis; white-space: nowrap; }
+.kit-equipment { display: flex; align-items: center; gap: .55rem; color: var(--mut); font-size: 1.2rem; }
+.kit-equipment svg { width: 1.6rem; height: 1.8rem; margin-left: .5rem; }
 #lo-secondary-display { display: flex; align-items: center; gap: 1.4rem; min-height: 4.2rem; font-size: 1.6rem; }
 #lo-secondary-display > .gun { width: 5.4rem; height: 3.6rem; flex: none; }
 
@@ -487,4 +505,35 @@ i { font-style: normal; }
 .e-b .btn { height: 6.2rem; }
 
 @media (max-height: 660px) { .foot { display: none; } }
+@media (max-height: 820px) {
+  .mode { height: min(28rem, 30vh); min-height: 18rem; }
+  .diff { margin-top: 1rem; }
+  .go { height: 6.2rem; margin-top: .8rem; }
+  .go b { font-size: 3.1rem; }
+}
+@media (max-width: 1040px) {
+  .bar { left: 3rem; right: 3rem; }
+  .tabs { gap: 0; margin-left: 2rem; }
+  .page { left: 3rem; right: 3rem; }
+  .lo-list { width: 27rem; }
+  .lo-r { left: 31rem; }
+  .lo-b { grid-template-columns: minmax(0, 1fr) minmax(25rem, 30rem); gap: 1rem; }
+  .prof .pt { width: 17rem; }
+}
+@media (max-width: 760px) {
+  .bar .wm { font-size: 3.5rem; }
+  .tabs { margin-left: 1rem; }
+  .tab { padding: .8rem .7rem; font-size: 1.6rem; }
+  .prof { display: none; }
+  .page[data-p="loadout"] { overflow-x: hidden; }
+  .lo-list { position: relative; width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+  .lo { height: 6rem; padding: 0 .7rem; }
+  .lo .gun { right: .5rem; width: 8rem; opacity: .35; }
+  .lo-r { position: relative; left: auto; right: auto; top: auto; bottom: auto; width: 100%; margin-top: 1.5rem; }
+  .lo-head h2 { font-size: 4rem; }
+  .lo-head span { font-size: 1.35rem; }
+  .lo-b { grid-template-columns: 1fr; }
+  .gunsmith { grid-row: 1; }
+  .stats { grid-row: 2; }
+}
 @media (prefers-reduced-motion: reduce) { .go::before { animation: none; } }

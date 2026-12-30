@@ -63,7 +63,12 @@
       const l = BW.LOADOUTS.find(q => q.id === id) || BW.LOADOUTS[0], opt = this.G.opt || {};
       const primary = BW.WEAPONS[opt.primary] && !BW.WEAPONS[opt.primary].pistol ? opt.primary : l.prim;
       const secondary = BW.WEAPONS[opt.secondary] && BW.WEAPONS[opt.secondary].pistol ? opt.secondary : l.sec;
-      this.loadout = l.id; const mk = w => ({ id: w, ammo: BW.WEAPONS[w].mag, res: BW.WEAPONS[w].res }); this.inv = [mk(primary), mk(secondary)]; this.cur = 0; this.wep = primary; this.frags = 2; this.tacs = 2; this.tacKind = l.id === 'marksman' || l.id === 'heavy' ? 'smoke' : 'flash'; BW.vm.set(this.wep);
+      this.loadout = l.id;
+      const mk = (w, slot) => {
+        const attachments = Object.assign({}, (opt.attachments && opt.attachments[slot]) || {}), stats = BW.configureWeapon(w, attachments);
+        return { id: w, ammo: stats.mag, res: stats.res, attachments, stats };
+      };
+      this.inv = [mk(primary, 'primary'), mk(secondary, 'secondary')]; this.cur = 0; this.wep = primary; this.frags = 2; this.tacs = 2; this.tacKind = l.id === 'marksman' || l.id === 'heavy' ? 'smoke' : 'flash'; BW.vm.set(this.wep, this.slot.attachments);
     }
     spawn(p, loadout) {
       this.wipe(); this.x = p.x; this.z = p.z; this.y = p.y !== undefined ? p.y : this.G.world.ground(p.x, p.z, 0.3, 4); this.yaw = p.yaw; this.pitch = 0; this.vx = this.vy = this.vz = 0; this.grounded = true; this.h = STAND; this.eye = EYE; this.hp = this.maxHp; this.alive = true; this.streak = 0; this.spawnProt = 2.2;
@@ -75,7 +80,7 @@
       this.body.group.traverse(o => { if (o.isMesh && o.material) for (const m of [].concat(o.material)) { if (m === BW._pFlashMat) continue; m.colorWrite = !on; m.depthWrite = !on; } }); this.body.group.visible = true;
     }
     hideBody() { if (this.body) { this.body.group.visible = false; } }
-    get w() { return BW.WEAPONS[this.wep]; }
+    get w() { return this.slot ? this.slot.stats : BW.WEAPONS[this.wep]; }
     get slot() { return this.inv[this.cur]; }
     muzzle() { return BW.vm.muzzleW; }
 
@@ -137,7 +142,7 @@
     swap(i) { if (i === this.cur && this.swapT <= 0 || !this.inv[i] || this.swapTo === i) return; this.swapTo = i; this.swapT = 0.20; this.reloading = false; this.inspect = -1; }
     _weapon(dt, inp, frozen) {
       const G = this.G, st = this.st, s = this.slot, w = this.w; if (inp.hit.Digit1) this.swap(0); if (inp.hit.Digit2) this.swap(1); if (inp.wheel) this.swap(1 - this.cur); if (inp.hit.KeyR && this.throwT < 0) this.startReload();
-      if (this.swapT > 0) { this.swapT -= dt; st.lower = 1 - U.sat(this.swapT / 0.2); if (this.swapT <= 0) { this.cur = this.swapTo; this.swapTo = -1; this.wep = this.slot.id; BW.vm.set(this.wep); BW.vm.slideLock = this.slot.ammo === 0 && !!this.w.pistol; this.body.setGun(this.wep); this.nextShot = G.time + (this.w.pistol ? 0.24 : 0.38); st.lower = 0; BW.A.gun('draw', this.wep, this.x, this.y + 1.4, this.z, true); } }
+      if (this.swapT > 0) { this.swapT -= dt; st.lower = 1 - U.sat(this.swapT / 0.2); if (this.swapT <= 0) { this.cur = this.swapTo; this.swapTo = -1; this.wep = this.slot.id; BW.vm.set(this.wep, this.slot.attachments); BW.vm.slideLock = this.slot.ammo === 0 && !!this.w.pistol; this.body.setGun(this.wep); this.nextShot = G.time + (this.w.pistol ? 0.24 : 0.38); st.lower = 0; BW.A.gun('draw', this.wep, this.x, this.y + 1.4, this.z, true); } }
       const mp = this.mant ? Math.sin(Math.min(1, this.mant.t) * PI) : 0; if (this.swapT <= 0) st.lower = U.damp(st.lower, mp, 16, dt);
       // reload
       if (this.reloading) {

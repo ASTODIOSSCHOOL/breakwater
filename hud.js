@@ -25,6 +25,14 @@
   };
   const now = () => performance.now() / 1000;
   const onlyKeys = (o, d) => { const r = Object.assign({}, d); if (o && typeof o === 'object') for (const k in d) if (typeof o[k] === typeof d[k] && (typeof o[k] !== 'number' || isFinite(o[k]))) r[k] = o[k]; return r; };
+  const cleanAttachments = source => {
+    const result = {};
+    for (const slot in BW.ATTACHMENTS) {
+      const selected = source && source[slot], valid = BW.ATTACHMENTS[slot].some(a => a.id === selected);
+      result[slot] = valid ? selected : 'factory';
+    }
+    return result;
+  };
 
   // ------------------------------------------------------------------ icons (24 x 24)
   const I = {
@@ -226,7 +234,8 @@
       this.on = {}; this.screen = 'loading'; this.shownAt = 0; this.t = 0; this.L = null; this.lastS = null;
       this.settings = onlyKeys(store.get('bw_settings'), SET_DEF); if (!/^(auto|low|medium|high|ultra)$/.test(this.settings.quality) || this.settings.quality === 'high' && !('mblur' in (store.get('bw_settings') || {}))) this.settings.quality = 'auto'; // 'high' was the old default, not a choice
       const st = store.get('bw_setup') || {}, preset = BW.LOADOUTS.find(l => l.id === st.loadout) || BW.LOADOUTS[0];
-      this.setup = { mode: MODES[st.mode] ? st.mode : 'tdm', diff: st.diff >= 0 && st.diff <= 3 ? st.diff | 0 : 1, loadout: preset.id, primary: BW.WEAPONS[st.primary] && !BW.WEAPONS[st.primary].pistol ? st.primary : preset.prim, secondary: BW.WEAPONS[st.secondary] && BW.WEAPONS[st.secondary].pistol ? st.secondary : preset.sec, map: BW.MAPS.some(m => m.id === st.map) ? st.map : 'harbor' };
+      this.setup = { mode: MODES[st.mode] ? st.mode : 'tdm', diff: st.diff >= 0 && st.diff <= 3 ? st.diff | 0 : 1, loadout: preset.id, primary: BW.WEAPONS[st.primary] && !BW.WEAPONS[st.primary].pistol ? st.primary : preset.prim, secondary: BW.WEAPONS[st.secondary] && BW.WEAPONS[st.secondary].pistol ? st.secondary : preset.sec, map: BW.MAPS.some(m => m.id === st.map) ? st.map : 'harbor', attachments: { primary: cleanAttachments(st.attachments && st.attachments.primary), secondary: cleanAttachments(st.attachments && st.attachments.secondary) } };
+      this.activeGunSlot = 'primary';
       this.profile = { xp: 0, kills: 0, deaths: 0, wins: 0, matches: 0 };
       const ui = this.ui = document.getElementById('ui') || mk('div', '', '', document.body); ui.id = 'ui';
       if (!$('#s-load', ui)) mk('section', 'scr load on', '<div class="load-in">' + wm('BREAKWATER') + '<div class="load-row"><b id="load-label">Loading</b><i id="load-pct">0</i></div><div class="chart load-bar"><div id="load-fill"></div></div><p id="load-tip"></p></div>', ui).id = 's-load';
@@ -306,19 +315,20 @@
       S.innerHTML = '<div class="shade"></div><div class="shade full"></div><div class="wrap"><header class="bar">' + wm('BREAKWATER') + '<nav class="tabs">' + [['play', 'Play'], ['loadout', 'Loadout'], ['settings', 'Settings'], ['controls', 'Controls']].map(t => '<button class="tab" data-f data-tab="' + t[0] + '">' + t[1] + '</button>').join('') + '</nav><div class="prof"><div class="pt"><div class="pl"><b id="pf-n"></b><span id="pf-x"></span></div><div class="xp"><div id="pf-b"></div></div></div><div class="rk" id="pf-r"></div></div></header>' +
         '<main><div class="page" data-p="play"><div class="play-l"><div class="lbl">Mode</div><div class="modes">' + Object.keys(MODES).map(m => '<button class="mode" data-f data-mode="' + m + '"><canvas></canvas><div class="mt"><h3>' + MODES[m].name + '</h3><p>' + MODES[m].desc + '</p></div></button>').join('') + '</div><div class="map-pick"><div class="lbl">Operation area</div><div class="map-options">' + BW.MAPS.map(m => '<button class="map-option" data-f data-map="' + m.id + '"><b>' + esc(m.name) + '</b><small>' + esc(m.place) + '</small></button>').join('') + '</div></div><div class="diff"><div class="lbl">Difficulty</div><div class="seg">' + DIFF.map((d, i) => '<button data-f data-diff="' + i + '">' + d[0] + '</button>').join('') + '</div><p id="df-d"></p></div><button class="go" data-f id="go"><b>DEPLOY</b><span id="go-s"></span></button></div>' +
         '<div class="play-r"><div id="pl-g"></div><h2 id="pl-n"></h2><p id="pl-d"></p><button class="btn" data-f id="pl-c">Change loadout</button></div></div>' +
-        '<div class="page" data-p="loadout"><div class="lo-list">' + BW.LOADOUTS.map((l, i) => '<button class="lo" data-f data-lo="' + l.id + '"><span class="n">' + (i + 1) + '</span><b>' + esc(l.name) + '<small>' + esc(BW.WEAPONS[l.prim].name) + '</small></b>' + this.gun(l.prim) + '</button>').join('') + '</div><div class="lo-r"><div class="lo-head"><div><h2 id="lo-n"></h2><p id="lo-c"></p></div><span id="lo-d"></span></div><div class="lo-art"><i class="gun" id="lo-g"></i><div class="chart"></div></div><div class="lo-b"><div class="stats" id="lo-s"></div><div class="kit" id="lo-k"><label class="weapon-slot"><span>Primary weapon</span><select data-f id="lo-primary">' + Object.keys(BW.WEAPONS).filter(id => !BW.WEAPONS[id].pistol).map(id => '<option value="' + id + '">' + esc(BW.WEAPONS[id].name) + '</option>').join('') + '</select></label><label class="weapon-slot"><span>Sidearm</span><select data-f id="lo-secondary">' + Object.keys(BW.WEAPONS).filter(id => BW.WEAPONS[id].pistol).map(id => '<option value="' + id + '">' + esc(BW.WEAPONS[id].name) + '</option>').join('') + '</select></label><div id="lo-secondary-display"></div><div>' + svg('frag') + '<span><b>Frag grenade</b><small>Thrown with G</small></span></div><div>' + svg('flash') + '<span><b>Flash grenade</b><small>Thrown with Q</small></span></div></div></div></div>' +
+        '<div class="page" data-p="loadout"><div class="lo-list">' + BW.LOADOUTS.map((l, i) => '<button class="lo" data-f data-lo="' + l.id + '"><span class="n">' + (i + 1) + '</span><b>' + esc(l.name) + '<small>' + esc(BW.WEAPONS[l.prim].name) + '</small></b>' + this.gun(l.prim) + '</button>').join('') + '</div><div class="lo-r"><div class="lo-head"><div><h2 id="lo-n"></h2><p id="lo-c"></p></div><span id="lo-d"></span></div><div class="lo-weaponbar"><div class="lo-slots"><button type="button" class="lo-slot on" data-f data-gun-slot="primary">PRIMARY</button><button type="button" class="lo-slot" data-f data-gun-slot="secondary">SIDEARM</button></div><label class="weapon-slot"><span>Weapon</span><select data-f id="lo-weapon"></select></label></div><div class="lo-art"><i class="gun" id="lo-g"></i><div class="chart"></div></div><div class="lo-b"><div class="stats" id="lo-s"></div><div class="gunsmith"><div class="gunsmith-head"><b>GUNSMITH</b><span id="lo-build"></span></div><label class="att-slot"><span>OPTIC</span><select data-f id="att-optic"></select><small id="att-optic-note"></small></label><label class="att-slot"><span>MUZZLE</span><select data-f id="att-muzzle"></select><small id="att-muzzle-note"></small></label><label class="att-slot"><span>MAGAZINE</span><select data-f id="att-magazine"></select><small id="att-magazine-note"></small></label><div class="kit-equipment">' + svg('frag') + '<span>Frag x2</span>' + svg('flash') + '<span>Tactical x2</span></div></div></div></div>' +
         '<div class="page" data-p="settings"></div><div class="page" data-p="controls"></div></main><footer class="foot"><span>' + key('Q', 1) + key('E', 1) + 'Tabs</span><span>' + key('\u2190\u2191\u2193\u2192', 1) + 'Navigate</span><span>' + key('ENTER', 1) + 'Select</span><em>Best with headphones</em></footer></div>';
       this.setEl = this._buildSettings(); this.ctlEl = mk('div', 'ctl', CONTROLS.map(c => '<div><h3>' + c[0] + '</h3><ul>' + c[1].map(r => '<li><span>' + r[0] + (r[2] ? '<small>' + r[2] + '</small>' : '') + '</span><span>' + r[1].map(k => k === '\u2013' ? '<i>\u2013</i>' : key(k)).join('') + '</span></li>').join('') + '</ul></div>').join(''));
       S.addEventListener('click', e => {
         const b = e.target.closest('[data-f]'); if (!b) return; const d = b.dataset;
         if (d.tab) this.tab(d.tab); else if (d.mode) { this.setup.mode = d.mode; snd('click'); this._syncMenu(); } else if (d.diff) { this.setup.diff = +d.diff; snd('click'); this._syncMenu(); }
         else if (d.map) { this.setup.map = d.map; snd('click'); this._syncMenu(); }
-        else if (d.lo) { const l = BW.LOADOUTS.find(q => q.id === d.lo); this.setup.loadout = d.lo; this.setup.primary = l.prim; this.setup.secondary = l.sec; snd('click'); this._syncMenu(); this.on.loadout && this.on.loadout(this.setup); } else if (b.id === 'go') this.deploy(); else if (b.id === 'pl-c') this.tab('loadout');
+        else if (d.gunSlot) { this.activeGunSlot = d.gunSlot; snd('click'); this._syncMenu(); }
+        else if (d.lo) { const l = BW.LOADOUTS.find(q => q.id === d.lo); this.setup.loadout = d.lo; this.setup.primary = l.prim; this.setup.secondary = l.sec; this.setup.attachments = { primary: cleanAttachments(), secondary: cleanAttachments() }; this.activeGunSlot = 'primary'; snd('click'); this._syncMenu(); this.on.loadout && this.on.loadout(this.setup); } else if (b.id === 'go') this.deploy(); else if (b.id === 'pl-c') this.tab('loadout');
       });
       S.addEventListener('change', e => {
         const t = e.target;
-        if (t.id === 'lo-primary') this.setup.primary = t.value;
-        else if (t.id === 'lo-secondary') this.setup.secondary = t.value;
+        if (t.id === 'lo-weapon') this.setup[this.activeGunSlot] = t.value;
+        else if (t.id.indexOf('att-') === 0) this.setup.attachments[this.activeGunSlot][t.id.slice(4)] = t.value;
         else return;
         this._syncMenu(); this.on.loadout && this.on.loadout(this.setup);
       });
@@ -331,13 +341,20 @@
       if (t === 'settings') $('[data-p=settings]', S).appendChild(this.setEl); if (t === 'controls') $('[data-p=controls]', S).appendChild(this.ctlEl); if (!quiet) snd('click');
     }
     _syncMenu() {
-      const S = this.scr.menu, u = this.setup, lo = BW.LOADOUTS.find(l => l.id === u.loadout) || BW.LOADOUTS[0], w = BW.WEAPONS[u.primary] || BW.WEAPONS[lo.prim], s2 = BW.WEAPONS[u.secondary] || BW.WEAPONS[lo.sec], map = BW.MAPS.find(m => m.id === u.map) || BW.MAPS[0]; store.set('bw_setup', u);
-      $$('[data-mode]', S).forEach(b => { const on = b.dataset.mode === u.mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); $$('[data-diff]', S).forEach(b => { const on = +b.dataset.diff === u.diff; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); $$('[data-lo]', S).forEach(b => { const on = b.dataset.lo === lo.id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); $$('[data-map]', S).forEach(b => { const on = b.dataset.map === map.id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-      txt($('#df-d'), DIFF[u.diff][1]); $('#go-s').innerHTML = modeName(u.mode) + ' / ' + esc(map.name) + '<br>' + DIFF[u.diff][0]; $('#pl-g').innerHTML = this.gun(u.primary, 1); txt($('#pl-n'), w.name); txt($('#pl-d'), w.cls + ' / ' + s2.name);
-      $('#lo-primary').value = u.primary; $('#lo-secondary').value = u.secondary;
-      $('#lo-secondary-display').innerHTML = this.gun(u.secondary) + '<span><b>' + esc(s2.name) + '</b><small>Sidearm, ' + s2.mag + ' rounds</small></span>';
-      const shown = u.primary + ':' + u.secondary; if (this._loShown === shown) return; this._loShown = shown; txt($('#lo-n'), w.name); txt($('#lo-c'), w.cls.charAt(0) + w.cls.slice(1).toLowerCase()); txt($('#lo-d'), w.desc);
-      const g = $('#lo-g'); g.className = 'gun gb-' + u.primary; void g.offsetWidth; g.classList.add('in');
+      const S = this.scr.menu, u = this.setup, lo = BW.LOADOUTS.find(l => l.id === u.loadout) || BW.LOADOUTS[0], map = BW.MAPS.find(m => m.id === u.map) || BW.MAPS[0], id = u[this.activeGunSlot], base = BW.WEAPONS[id] || BW.WEAPONS[lo.prim], w = BW.configureWeapon(id, u.attachments[this.activeGunSlot]); store.set('bw_setup', u);
+      $$('[data-mode]', S).forEach(b => { const on = b.dataset.mode === u.mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); $$('[data-diff]', S).forEach(b => { const on = +b.dataset.diff === u.diff; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); $$('[data-lo]', S).forEach(b => { const on = b.dataset.lo === lo.id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); $$('[data-map]', S).forEach(b => { const on = b.dataset.map === map.id; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); $$('[data-gun-slot]', S).forEach(b => { const on = b.dataset.gunSlot === this.activeGunSlot; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+      txt($('#df-d'), DIFF[u.diff][1]); $('#go-s').innerHTML = modeName(u.mode) + ' / ' + esc(map.name) + '<br>' + DIFF[u.diff][0]; $('#pl-g').innerHTML = this.gun(u.primary, 1); txt($('#pl-n'), BW.WEAPONS[u.primary].name); txt($('#pl-d'), BW.WEAPONS[u.primary].cls + ' / ' + BW.WEAPONS[u.secondary].name);
+      const weaponSelect = $('#lo-weapon'), choices = Object.keys(BW.WEAPONS).filter(key => !!BW.WEAPONS[key].pistol === (this.activeGunSlot === 'secondary'));
+      weaponSelect.innerHTML = choices.map(key => '<option value="' + key + '">' + esc(BW.WEAPONS[key].name) + '</option>').join(''); weaponSelect.value = id;
+      const selectedAttachments = u.attachments[this.activeGunSlot];
+      for (const slot in BW.ATTACHMENTS) {
+        const select = $('#att-' + slot), value = selectedAttachments[slot] || 'factory';
+        select.innerHTML = BW.ATTACHMENTS[slot].map(a => '<option value="' + a.id + '">' + esc(a.name) + '</option>').join(''); select.value = value;
+        const option = BW.ATTACHMENTS[slot].find(a => a.id === value); txt($('#att-' + slot + '-note'), option ? option.detail : '');
+      }
+      const signature = [id, this.activeGunSlot].concat(Object.keys(selectedAttachments).map(k => selectedAttachments[k])).join(':');
+      if (this._loShown !== signature) { this._loShown = signature; txt($('#lo-n'), base.name); txt($('#lo-c'), (this.activeGunSlot === 'primary' ? 'PRIMARY' : 'SIDEARM') + ' / ' + base.cls); txt($('#lo-d'), base.desc); const g = $('#lo-g'); g.className = 'gun gb-' + id; void g.offsetWidth; g.classList.add('in'); }
+      const build = Object.keys(selectedAttachments).map(k => { const a = BW.ATTACHMENTS[k].find(item => item.id === selectedAttachments[k]); return a && a.id !== 'factory' ? a.name : 'Factory'; }).join(' / '); txt($('#lo-build'), build);
       const box = $('#lo-s'); if (!box.firstChild) box.innerHTML = weaponStats(w).map(() => '<div class="stat"><div><span></span><b></b></div><div class="m"><i></i></div></div>').join('');
       weaponStats(w).forEach((s, i) => { const r = box.children[i]; $('span', r).textContent = s[0]; $('b', r).textContent = s[2]; $('.m i', r).style.transform = 'scaleX(' + clamp(s[1], 0.05, 1).toFixed(3) + ')'; });
     }

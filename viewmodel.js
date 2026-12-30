@@ -480,8 +480,8 @@
     preload() { for (const id in BW.WEAPONS) { const m = this.model(id); m.o.visible = true; } for (const k in this.pr) this.pr[k].visible = true; this.flash.visible = this.smoke.visible = this.lens.visible = true; if (!this.scr.material.map) { this.scr.material.map = screenTex(); this.scr.material.needsUpdate = true; } }
     refreshTablet() { if (this.scr.material.map) this.scr.material.map.dispose(); this.scr.material.map = screenTex(); this.scr.material.needsUpdate = true; }
     hideAll() { for (const id in this.models) this.models[id].o.visible = false; for (const k in this.pr) this.pr[k].visible = false; }
-    set(id) {
-      this.hideAll(); this.id = id; this.def = BW.WEAPONS[id]; const m = this.m = this.model(id); m.o.visible = true; this.equip = 0; this.slideLock = 0; this.boltT = 1; this.C = m.C; this.rp = 0; this.heat = 0; G.uVol.value = m.vol;
+    set(id, attachments) {
+      this.hideAll(); this.id = id; this.def = BW.configureWeapon(id, attachments); const m = this.m = this.model(id); m.o.visible = true; this.equip = 0; this.slideLock = 0; this.boltT = 1; this.C = Object.assign({}, m.C, { rec: m.C.rec.map((v, i) => v * this.def.rec[i] / BW.WEAPONS[id].rec[i]) }); this.rp = 0; this.heat = 0; G.uVol.value = m.vol;
       const l = m.meta.lens; this.lens.visible = !!l; if (l) { (m.parts.cover || this.gun).add(this.lens); this.lens.position.set(0, l.y, l.z); this.lens.scale.set(l.w, l.h, 1); this.lens.material.uniforms.uHolo.value = l.kind === 'holo' ? 1 : 0; }
       const z = m.meta.muzzle; this.flash.position.set(z[0], z[1], z[2]); this.smoke.position.set(z[0], z[1] + 0.004, z[2] + 0.008); G.uMuz.value.set(z[0], z[1], z[2]);
     }
