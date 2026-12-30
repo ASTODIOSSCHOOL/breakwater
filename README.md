@@ -26,6 +26,12 @@ The window that `start.bat` opens keeps its own browser profile in `%LOCALAPPDAT
 | Domination | Capture and hold A, B and C, first team to 150 points |
 | Holdout | Survive endless waves with two squad mates; two reinforcements to start, one more for every third wave cleared |
 
+## Operations and loadouts
+
+Choose Breakwater, Ironworks, or Saltline on the Play screen before deploying. Each operation has its own layout, cover, capture points, spawn lanes, and minimap.
+
+The Loadout screen includes six ready-made classes and independent primary and sidearm selectors. Three sidearms are available: the Warden P11, automatic Rivet K9, and hard-hitting Morrow .44. Weapon choices are saved with the rest of the local setup.
+
 ## Controls
 
 | Input | Action |

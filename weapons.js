@@ -11,7 +11,9 @@
     breaker: { name: 'BREAKER 12', cls: 'SHOTGUN', mode: 'pump', rpm: 78, dmg: [24, 6], range: [8, 20], head: 1.2, pellets: 9, mag: 7, res: 42, reload: 0.52, shells: true, ads: 0.2, fov: 60, sp: [3.4, 2.5], rec: [2.6, 0.6, 1], move: 0.98, snd: 'shotgun', sight: 'iron', adsZ: -0.25, kick: 0.085, desc: 'Pump action. One good hit is all it takes.' },
     anvil: { name: 'ANVIL 240', cls: 'LIGHT MACHINE GUN', mode: 'auto', rpm: 690, dmg: [36, 28], range: [36, 70], head: 1.4, mag: 100, res: 200, reload: 4.4, empty: 4.9, ads: 0.36, fov: 50, sp: [3.6, 0.2], rec: [0.33, 0.24, 1.2], move: 0.86, snd: 'lmg', sight: 'dot', adsZ: -0.25, kick: 0.030, desc: 'Belt-fed suppression. Slow to move, slow to stop.' },
     longreach: { name: 'LONGREACH .338', cls: 'SNIPER RIFLE', mode: 'bolt', rpm: 48, dmg: [118, 98], range: [60, 100], head: 2, mag: 5, res: 30, reload: 2.7, empty: 3.3, ads: 0.33, fov: 17, sp: [6, 0.0], rec: [3.4, 0.5, 1], move: 0.9, snd: 'sniper', sight: 'scope', adsZ: -0.2, kick: 0.10, desc: 'One shot, one kill. Hold your breath with SHIFT.' },
-    warden: { name: 'WARDEN P11', cls: 'PISTOL', mode: 'semi', rpm: 430, dmg: [36, 21], range: [14, 32], head: 1.6, mag: 15, res: 75, reload: 1.45, empty: 1.75, ads: 0.13, fov: 60, sp: [1.7, 0.22], rec: [0.95, 0.3, 1], move: 1.05, snd: 'pistol', sight: 'iron', adsZ: -0.34, kick: 0.045, pistol: true, desc: 'Faster than reloading.' }
+    warden: { name: 'WARDEN P11', cls: 'PISTOL', mode: 'semi', rpm: 430, dmg: [36, 21], range: [14, 32], head: 1.6, mag: 15, res: 75, reload: 1.45, empty: 1.75, ads: 0.13, fov: 60, sp: [1.7, 0.22], rec: [0.95, 0.3, 1], move: 1.05, snd: 'pistol', sight: 'iron', adsZ: -0.34, kick: 0.045, pistol: true, desc: 'Faster than reloading.' },
+    rivet: { name: 'RIVET K9', cls: 'MACHINE PISTOL', mode: 'auto', rpm: 720, dmg: [25, 16], range: [10, 26], head: 1.35, mag: 24, res: 120, reload: 1.55, empty: 1.85, ads: 0.12, fov: 61, sp: [2.4, 0.45], rec: [0.48, 0.38, 1.2], move: 1.08, snd: 'pistol', sight: 'iron', adsZ: -0.32, kick: 0.034, pistol: true, desc: 'Compact automatic sidearm with a quick reload.' },
+    morrow: { name: 'MORROW .44', cls: 'HAND CANNON', mode: 'semi', rpm: 185, dmg: [66, 42], range: [22, 48], head: 1.8, mag: 6, res: 36, reload: 2.05, empty: 2.4, ads: 0.19, fov: 57, sp: [2.8, 0.16], rec: [2.2, 0.48, 1.8], move: 0.98, snd: 'heavy', sight: 'iron', adsZ: -0.30, kick: 0.075, pistol: true, desc: 'Slow, deliberate shots with hard-hitting .44 rounds.' }
   };
   for (const k in W) W[k].id = k;
   BW.LOADOUTS = [
@@ -606,6 +608,22 @@
       f.ext('x', [[-152, 54], [-138, 54], [-140, 61.2, 0.5], [-149, 61.2, 1]], -1.75, 1.75, 0.35, 'steel'); f.cyl(0, 59.0, -139.8, -139.3, 1.2, 'glow', 14); f.ext('z', [[-9.6, 54], [9.6, 54], [8.6, 61.2, 1], [2.3, 61.2, 0.2], [2.3, 56.6, 0.4], [-2.3, 56.6, 0.4], [-2.3, 61.2, 0.2], [-8.6, 61.2, 1]], 28, 38, 0.6, 'steel'); if (hi) for (const s of SD) f.cyl(s * 5.2, 58.6, 37.9, 38.3, 1.1, 'glow', 14);
       f.use('mag'); magazine(f, { y: -4, z: 18, a: -16, arc: 0, len: 95, w: 22, d: 34, r: 3, mat: 'dsteel' }); onMag(f, 98, g => { g.bx(0, 0, -1, 32, 9, 53, 3, 'poly'); g.bx(0, -5, -2, 18, 2.4, 26, 1, 'rub'); }); if (hi) onMag(f, 0, g => { g.round(0, 4, 15, 1, 'pistol', 16); for (const s of SD) g.bx(s * 9, 3, 0, 2, 8, 24, 0.7, 'dsteel'); });
       f.use('body'); Object.assign(f.meta, { muzzle: [0, 0.040, -0.165], eye: 0.0612, left: null, magP: [0, -0.10, 0.035], port: [0.012, 0.050, -0.05] });
+    };
+    FORGE.rivet = f => {
+      FORGE.warden(f);
+      f.use('slide').ext('z', [[-12.5, 28], [12.5, 28], [12.5, 43], [9, 50], [-9, 50], [-12.5, 43]], -166, -36, 0.7, 'poly2');
+      f.use('body').lathe(0, 40, [[-205, 8], [-205, 10.2], [-163, 10.2], [-163, 7]], 'poly2', 22);
+      Object.assign(f.meta, { muzzle: [0, 0.040, -0.205], magP: [0, -0.10, 0.035] });
+    };
+    FORGE.morrow = f => {
+      FORGE.warden(f);
+      f.use('body').lathe(0, 40, [[-188, 9], [-188, 13], [-115, 13], [-115, 10]], 'steel', 28);
+      f.lathe(0, 34, [[-83, 0], [-83, 17], [-50, 18, 1], [-30, 18], [-30, 0]], 'dsteel', 24);
+      if (f.hi) for (let i = 0; i < 6; i++) {
+        const a = i * Math.PI / 3, x = Math.cos(a) * 11.5, y = 34 + Math.sin(a) * 11.5;
+        f.cyl(x, y, -84, -82, 2.2, 'brass', 10);
+      }
+      Object.assign(f.meta, { muzzle: [0, 0.040, -0.188], magP: [0, -0.10, 0.035] });
     };
 
   // ------------------------------------------------------------------ public access

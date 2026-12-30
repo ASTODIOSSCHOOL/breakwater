@@ -352,6 +352,8 @@
     tac: { drop: 0.18, at: [0.34, 0.60], lh: [[0, 'hold'], [0.12, 'hold'], [0.30, 'pouch'], [0.36, 'pouch'], [0.53, 'magOut'], [0.55, 'magOut'], [0.60, 'mag'], [0.66, 'mag'], [0.92, 'hold']], gun: [G0, [0.10, 4, 20, 14, 10, 4, -4], [0.18, 6, 34, 30, 15, 6, 12], [0.34, 2, 40, 44, 16, 10, -14], [0.54, 0, 46, 48, 19, 10, -20], [0.61, 0, 56, 42, 22, 9, -19], [0.72, 2, 30, 26, 11, 6, -9], [0.92, 0, 3, 3, 1, 1, -1], G1], hit: [[0.18, 0, -0.3, -1.4, -2.0], [0.598, -0.05, 0.7, 2.4, -0.8]], ev: [[0.18, 'magout'], [0.60, 'magin']] },
     empty: { drop: 0.18, at: [0.34, 0.60], open: 0.852, lh: [[0, 'hold'], [0.12, 'hold'], [0.30, 'pouch'], [0.36, 'pouch'], [0.53, 'magOut'], [0.55, 'magOut'], [0.60, 'mag'], [0.63, 'mag'], [0.78, 'rack'], [0.80, 'rack'], [0.845, 'rack1'], [0.852, 'rack1'], [0.88, 'rackOff'], [0.99, 'hold']], gun: [G0, [0.10, 4, 20, 14, 10, 4, -4], [0.18, 6, 34, 30, 15, 6, 12], [0.34, 2, 40, 44, 16, 10, -14], [0.54, 0, 46, 48, 19, 10, -20], [0.61, 0, 56, 42, 22, 9, -19], [0.74, 0, 34, 30, 9, 9, 6], [0.85, -4, 30, 34, 8, 11, 14], [0.95, 0, 5, 4, 1, 2, 3], G1], hit: [[0.18, 0, -0.3, -1.4, -2.0], [0.598, -0.05, 0.7, 2.4, -0.8], [0.855, -0.30, 0.05, -2.2, 1.4]], ev: [[0.18, 'magout'], [0.60, 'magin'], [0.85, 'bolt']] }
   };
+  CFG.rivet = Object.assign({}, CFG.warden, { hip: [48, -114, -386, 1.2, 3.2, -1.6, 55], rec: [0.48, 0.14, 3.4, 0.8, 2.2] });
+  CFG.morrow = Object.assign({}, CFG.warden, { hip: [56, -122, -410, 1.5, 3.4, -1.8, 53], rec: [1.8, 0.28, 7.2, 1.1, 3.5] });
   // ---- inspect: left side, then a turn to the right side with the support hand off the gun
   const INSPECT = { gun: [G0, [0.15, -34, 38, 6, 9, 46, 4], [0.40, -46, 48, 4, 14, 56, -12], [0.58, -120, 30, 30, 8, -46, 20], [0.82, -126, 40, 24, 13, -56, 34], G1], lh: [[0, 'hold'], [0.42, 'hold'], [0.55, 'pouch'], [0.84, 'pouch'], [0.98, 'hold']] };
   const INSPECT_P = { gun: [G0, [0.15, -30, 44, 40, 14, 50, 10], [0.40, -36, 52, 44, 18, 62, -10], [0.58, -56, 40, 50, 12, -44, 24], [0.82, -60, 48, 50, 16, -56, 38], G1], lh: [[0, 'hold'], [0.05, 'hold'], [0.18, 'pouch'], [0.86, 'pouch'], [0.98, 'hold']] };
@@ -476,6 +478,7 @@
       return this.models[id] = { o, parts, meta: g.meta, vol, C };
     }
     preload() { for (const id in BW.WEAPONS) { const m = this.model(id); m.o.visible = true; } for (const k in this.pr) this.pr[k].visible = true; this.flash.visible = this.smoke.visible = this.lens.visible = true; if (!this.scr.material.map) { this.scr.material.map = screenTex(); this.scr.material.needsUpdate = true; } }
+    refreshTablet() { if (this.scr.material.map) this.scr.material.map.dispose(); this.scr.material.map = screenTex(); this.scr.material.needsUpdate = true; }
     hideAll() { for (const id in this.models) this.models[id].o.visible = false; for (const k in this.pr) this.pr[k].visible = false; }
     set(id) {
       this.hideAll(); this.id = id; this.def = BW.WEAPONS[id]; const m = this.m = this.model(id); m.o.visible = true; this.equip = 0; this.slideLock = 0; this.boltT = 1; this.C = m.C; this.rp = 0; this.heat = 0; G.uVol.value = m.vol;

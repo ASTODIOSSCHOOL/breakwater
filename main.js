@@ -9,19 +9,35 @@
 
   async function boot() {
     const hud = BW.hud = new BW.HUD(); let done = 0; const step = async (label, fn, w) => { hud.loading(done, label); await tick(); const r = await fn(); done += w; hud.loading(done, label); return r; }; hud.show('loading');
-    const canvas = document.getElementById('c'); let L, lay, R;
+    const canvas = document.getElementById('c'); let L, lay, R, baseGroup;
     await step('CHARTING THE HARBOUR', () => { L = BW.L = BW.buildLevel(); BW.world = L.world; lay = BW.layoutLightmap(L); }, 0.06);
     const jobs = BW.Tex.jobs(); for (const [n, fn] of jobs) await step('WEATHERING SURFACES', fn, 0.34 / jobs.length); BW.GU.uNoise.value = BW.Tex.noise;
     await step('READING THE LIGHT', () => BW.loadLight(lay), 0.06); R = BW.R = new BW.Renderer(canvas); R.choose(hud.settings.quality);
-    await step('RAISING THE TOWN', () => { BW.buildLevelMesh(L, lay, R.scene); R.scene.add(BW.makeSky(60)); }, 0.12);
+    await step('RAISING THE TOWN', () => { baseGroup = BW.buildLevelMesh(L, lay, R.scene); R.scene.add(BW.makeSky(60)); }, 0.12);
     await step('SETTING THE SUN', () => { const es = new THREE.Scene(); es.add(BW.makeSky(0)); const pm = new THREE.PMREMGenerator(R.r), env = pm.fromScene(es, 0.02, 0.1, 500); R.scene.environment = R.vmScene.environment = env.texture; if (R.setEnv) R.setEnv(env.texture); }, 0.04);
     await step('MAPPING THE LANES', () => { BW.nav = new BW.Nav(L.world); if (BW.aiPrepare) BW.aiPrepare(BW.nav, L.world); hud.setLevel(L); }, 0.05);
     await step('STRIPPING WEAPONS', () => { BW.vm = new BW.ViewModel(R); BW.vm.preload(); BW.vm.hideAll(); BW.vm.set('corvus'); }, 0.1);
     await step('LOADING ORDNANCE', () => { BW.FX = new BW.Effects(R, L.world); }, 0.06); const G = new BW.Game(R, L, BW.nav);
     await step('BRIEFING THE SQUAD', () => { if (BW.Soldier.prebuild) BW.Soldier.prebuild(); G.startAttract(); G.player.ghost(true); G.player.hideBody(); }, 0.08);
+    const maps = { harbor: { L, group: baseGroup } }, baseMapHooks = { breakPane: BW.breakPane, resetPanes: BW.resetPanes, breakBarrel: BW.breakBarrel, resetBarrels: BW.resetBarrels };
+    let activeMap = 'harbor';
+    const selectMap = id => {
+      if (!BW.MAPS.some(m => m.id === id)) id = 'harbor';
+      if (id === activeMap) return;
+      let arena = maps[id];
+      if (!arena) { const mapLevel = BW.buildArena(id); arena = maps[id] = { L: mapLevel, group: BW.buildArenaMesh(mapLevel) }; }
+      R.scene.remove(maps[activeMap].group); R.scene.add(arena.group); activeMap = id; BW.currentMap = id;
+      BW.L = G.L = arena.L; BW.world = G.world = arena.L.world; BW.vm.refreshTablet();
+      if (id === 'harbor') Object.assign(BW, baseMapHooks);
+      else { BW.breakPane = BW.resetPanes = BW.breakBarrel = BW.resetBarrels = () => {}; }
+      if (!arena.nav) { arena.nav = new BW.Nav(arena.L.world); if (BW.aiPrepare) BW.aiPrepare(arena.nav, arena.L.world); }
+      BW.nav = G.nav = arena.nav; BW.FX.world = arena.L.world; hud.setLevel(arena.L);
+    };
+    BW.currentMap = 'harbor';
     await step('FINAL CHECKS', () => prewarm(R, G), 0.06);
-    for (const id in BW.WEAPONS) await step('PHOTOGRAPHING THE ARMOURY', () => hud.setGunArt(id, gunArt(R, id)), 0.03 / 7); BW.vm.set('corvus'); art = null;
-    applySettings(hud.settings); hud.setProfile(G.profile); wire(hud, G, R); hud.loading(1, 'READY'); await tick(); hud.show('menu'); loop(R, G, hud);
+    const weaponIds = Object.keys(BW.WEAPONS);
+    for (const id of weaponIds) await step('PHOTOGRAPHING THE ARMOURY', () => hud.setGunArt(id, gunArt(R, id)), 0.03 / weaponIds.length); BW.vm.set('corvus'); art = null;
+    applySettings(hud.settings); hud.setProfile(G.profile); wire(hud, G, R, selectMap); hud.loading(1, 'READY'); await tick(); hud.show('menu'); loop(R, G, hud);
     // start.bat opens the page with ?fast and has already asked for the best chip there is
     if (R.weak && /Windows/.test(navigator.userAgent) && !/[?&]fast\b/.test(location.search)) hud.notice('Running on ' + R.gpuName + '. If this PC has a faster graphics chip, open the game with start.bat to use it.'); BW.ready = true; BW.readyAt = performance.now();
   }
@@ -51,11 +67,11 @@
 
   function applySettings(s) { BW.R.choose(s.quality); BW.R.mblur = !!s.mblur; BW.A.set({ master: s.master, sfx: s.sfx, music: s.music, voice: s.voice }); if (BW.R.pFinal && BW.R.pFinal.uniforms.uBright) BW.R.pFinal.uniforms.uBright.value = s.bright; BW.FX.bloodOn = s.blood; }
 
-  function wire(hud, G, R) {
+  function wire(hud, G, R, selectMap) {
     const audio = () => { BW.A.init(); }; const first = () => { audio(); if (hud.screen === 'menu') BW.A.music('menu'); removeEventListener('pointerdown', first); removeEventListener('keydown', first); }; addEventListener('pointerdown', first); addEventListener('keydown', first);
     const pause = () => { if (!G.playing || G.state === 'over' || BW.paused) return; BW.paused = true; hud.show('pause'); }; G.inp.onLost = () => { if (hud.screen === 'game' || hud.screen === 'death') { BW.wasDeath = hud.screen === 'death'; pause(); } };
     const resume = () => { BW.paused = false; hud.show(BW.wasDeath && !G.player.alive ? 'death' : 'game'); BW.wasDeath = false; G.inp.capture(); };
-    hud.on = { start: o => { audio(); BW.paused = false; G.start(o); }, resume, restart: () => { BW.paused = false; G.start(G.opt); }, quit: () => { BW.paused = false; G.quit(); }, loadout: id => { G.player.loadout = id; if (G.opt) G.opt.loadout = id; }, settings: applySettings, respawn: () => G.tryRespawn() };
+    hud.on = { start: o => { audio(); BW.paused = false; selectMap(o.map); G.start(o); }, resume, restart: () => { BW.paused = false; G.start(G.opt); }, quit: () => { BW.paused = false; G.quit(); }, loadout: setup => { G.player.loadout = setup.loadout; if (G.opt) Object.assign(G.opt, setup); }, settings: applySettings, respawn: () => G.tryRespawn() };
     addEventListener('keydown', e => { if (e.code === 'KeyP' && G.inp.on) G.inp.lost(); }); addEventListener('beforeunload', e => { if (G.playing && G.inp.k.ControlLeft) { e.preventDefault(); e.returnValue = ''; } });
   }
 

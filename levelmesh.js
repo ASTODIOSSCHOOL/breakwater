@@ -1173,4 +1173,33 @@ diffuseColor.rgb = tile * vec3(0.92, 0.95, 0.86) * (0.40 + 1.05 * fwCau(fq * 3.4
     });
     const s = new THREE.Mesh(g, m); s.position.set(0, -2.6, 490); return s;
   }
+  BW.buildArenaMesh = function (L) {
+    const group = new THREE.Group(), matrix = new THREE.Matrix4(), quat = new THREE.Quaternion(), scale = new THREE.Vector3(), pos = new THREE.Vector3();
+    const surface = name => {
+      const t = BW.Tex.sets[name];
+      return new THREE.MeshStandardMaterial({ map: t.map, normalMap: t.normal, roughnessMap: t.orm, metalnessMap: t.orm, roughness: 1, metalness: 0.12, envMapIntensity: 0.55 });
+    };
+    const groundTex = name => {
+      const t = BW.Tex.sets[name], map = t.map.clone(), normal = t.normal.clone();
+      for (const q of [map, normal]) { q.wrapS = q.wrapT = THREE.RepeatWrapping; q.repeat.set(28, 20); q.needsUpdate = true; }
+      return new THREE.MeshStandardMaterial({ map, normalMap: normal, roughness: 0.96, metalness: 0.02 });
+    };
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(120, 82), groundTex(L.groundMat));
+    floor.rotation.x = -PI / 2; floor.position.y = -0.015; floor.receiveShadow = true; group.add(floor);
+    const byMat = {};
+    for (const b of L.boxes) (byMat[b.mats[2]] || (byMat[b.mats[2]] = [])).push(b);
+    for (const name in byMat) {
+      const boxes = byMat[name], geo = new THREE.BoxGeometry(1, 1, 1), colors = new Float32Array(geo.attributes.position.count * 3);
+      colors.fill(1); geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+      const mesh = new THREE.InstancedMesh(geo, surface(name), boxes.length);
+      mesh.castShadow = true; mesh.receiveShadow = true; mesh.name = L.mapId + '-' + name;
+      boxes.forEach((b, i) => {
+        pos.set(b.x, b.y, b.z); scale.set(b.hx * 2, b.hy * 2, b.hz * 2); quat.setFromAxisAngle(new THREE.Vector3(0, 1, 0), b.yaw || 0);
+        matrix.compose(pos, quat, scale); mesh.setMatrixAt(i, matrix);
+        mesh.setColorAt(i, new THREE.Color().setRGB(b.tint[0], b.tint[1], b.tint[2]));
+      });
+      mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true; group.add(mesh);
+    }
+    return group;
+  };
 })(globalThis.BW = globalThis.BW || {});

@@ -60,7 +60,10 @@
       this.cook = null; this.throwT = -1; this.thrown = true; this.bloom = 0; this.recT = this.rec = this.recYT = this.recY = 0; this.punchP = this.punchR = this.punchPv = this.punchRv = 0; this.shots = 0; this.lastShot = -99; this.lastHurt = -99; this.stepD = 0; this.phase = 0; this.stepOff = 0; this.landT = 0; this.landV = 0; this.breath = 1; this.scopeT = 0; this.blind = 0; this.blindMax = 1; this.hurtFx = 0; this.trauma = 0; this.lowA = 0; this.dmgBy = null; this.coyote = 0; this.jumpBuf = 0; this.roll = 0; this.fovK = 0; this.lastW = -9; this.stamina = 1; this.inspect = -1; this.tablet = 0; this.semiBuf = 0; this.triggerUp = true; this.healSnd = false; this.death = null; this.aimAt = -1; this.aimName = ''; this.spawnProt = 0;
     }
     giveLoadout(id) {
-      const l = BW.LOADOUTS.find(q => q.id === id) || BW.LOADOUTS[0]; this.loadout = l.id; const mk = w => ({ id: w, ammo: BW.WEAPONS[w].mag, res: BW.WEAPONS[w].res }); this.inv = [mk(l.prim), mk(l.sec)]; this.cur = 0; this.wep = l.prim; this.frags = 2; this.tacs = 2; this.tacKind = l.id === 'marksman' || l.id === 'heavy' ? 'smoke' : 'flash'; BW.vm.set(this.wep);
+      const l = BW.LOADOUTS.find(q => q.id === id) || BW.LOADOUTS[0], opt = this.G.opt || {};
+      const primary = BW.WEAPONS[opt.primary] && !BW.WEAPONS[opt.primary].pistol ? opt.primary : l.prim;
+      const secondary = BW.WEAPONS[opt.secondary] && BW.WEAPONS[opt.secondary].pistol ? opt.secondary : l.sec;
+      this.loadout = l.id; const mk = w => ({ id: w, ammo: BW.WEAPONS[w].mag, res: BW.WEAPONS[w].res }); this.inv = [mk(primary), mk(secondary)]; this.cur = 0; this.wep = primary; this.frags = 2; this.tacs = 2; this.tacKind = l.id === 'marksman' || l.id === 'heavy' ? 'smoke' : 'flash'; BW.vm.set(this.wep);
     }
     spawn(p, loadout) {
       this.wipe(); this.x = p.x; this.z = p.z; this.y = p.y !== undefined ? p.y : this.G.world.ground(p.x, p.z, 0.3, 4); this.yaw = p.yaw; this.pitch = 0; this.vx = this.vy = this.vz = 0; this.grounded = true; this.h = STAND; this.eye = EYE; this.hp = this.maxHp; this.alive = true; this.streak = 0; this.spawnProt = 2.2;
