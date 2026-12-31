@@ -676,11 +676,11 @@
     },
     update(dt) { if (on()) tick(clamp(dt || 0, 0, 0.25)); },
 
-    shot(wep, x, y, z, own) {
+    shot(wep, x, y, z, own, loudness) {
       if (!on()) return; const id = sndOf(wep), now = ctx.currentTime;
       if (own) {
-        const ind = L.indoor, r = 1 + rand(-0.022, 0.022), tg = TL[id] * (now - lastOwn < 0.16 ? 0.72 : 1); lastOwn = now; chokeIf(ownBody, 'own.', now, 0.045); chokeIf(ownTail, 'tail', now, 0.07); chokeIf(ownRoom, 'room', now, 0.05); // the previous shot makes room for the next one
-        ownBody = play2('own.' + id, GL[id] * rand(1.02, 1.1), { rate: r, jit: 0, prio: 6, send: id === 'smg' ? 0.04 : 0.10 }); ownTail = ind < 0.97 ? play2('tail.' + id, tg * (1 - ind * 0.9), { rate: r, jit: 0.02, prio: 4 }) : null; ownRoom = ind > 0.04 ? play2('room.' + id, tg * 1.15 * ind, { rate: r, jit: 0.02, prio: 4 }) : null; duck(id === 'smg' ? 0.25 : 0.5, 0.10); return;
+        const quiet = clamp(loudness === undefined ? 1 : loudness, 0, 1), ind = L.indoor, r = 1 + rand(-0.022, 0.022), tg = TL[id] * (now - lastOwn < 0.16 ? 0.72 : 1) * quiet; lastOwn = now; chokeIf(ownBody, 'own.', now, 0.045); chokeIf(ownTail, 'tail', now, 0.07); chokeIf(ownRoom, 'room', now, 0.05); // the previous shot makes room for the next one
+        ownBody = play2('own.' + id, GL[id] * rand(1.02, 1.1) * quiet, { rate: r, jit: 0, prio: 6, send: (id === 'smg' ? 0.04 : 0.10) * quiet }); ownTail = ind < 0.97 ? play2('tail.' + id, tg * (1 - ind * 0.9), { rate: r, jit: 0.02, prio: 4 }) : null; ownRoom = ind > 0.04 ? play2('room.' + id, tg * 1.15 * ind, { rate: r, jit: 0.02, prio: 4 }) : null; duck((id === 'smg' ? 0.25 : 0.5) * quiet, 0.10); return;
       }
       const d = dist(x, y, z), oc = occl(x, y, z), sup = id === 'smg', nw = Math.sqrt(1 - smooth(22, 46, d)), fw = Math.sqrt(smooth(sup ? 14 : 18, 40, d)), dl = d > 14 ? Math.min(0.22, (d - 14) * 0.0024) : 0; if (nw > 0.05) play3('tp.' + id, x, y, z, GL[id] * 0.92 * nw, sup ? P.sup : P.gun, { d, oc, delay: dl, key: 'g' + id });
       if (fw > 0.05) play3('far.' + id, x, y, z, GL[id] * (sup ? 0.16 : 0.62) * fw, P.far, { d, oc: oc * 0.5, delay: dl, key: 'f' + id }); if (d < 9 && !sup) duck(0.3 * (1 - d / 9), 0.08);

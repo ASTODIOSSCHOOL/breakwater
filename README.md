@@ -18,6 +18,12 @@ Use a current desktop Chrome or Edge with hardware acceleration switched on. Fir
 
 The window that `start.bat` opens keeps its own browser profile in `%LOCALAPPDATA%\BreakwaterGame`, so your rank and settings there are separate from your normal browser. Delete that folder to reset them.
 
+### Desktop edition (Windows)
+
+The Electron desktop build opens the same local game files in its own application window; it does not depend on a browser install or run the local web server. To create a Windows installer, install Node.js 22.12 or newer, then double-click `build-desktop.bat`. The installer is written to `dist\Breakwater Setup 1.0.0.exe`. To launch the desktop app from the project folder instead, run `npm install` once and then `npm run desktop`.
+
+The desktop edition uses Chromium and the same game code as the browser version. Packaging it as a desktop app does not by itself repair game-model or animation bugs.
+
 ## Modes
 
 | Mode | Goal |
@@ -30,7 +36,7 @@ The window that `start.bat` opens keeps its own browser profile in `%LOCALAPPDAT
 
 Choose Breakwater or DUMBO Blocks on the Play screen before deploying. DUMBO Blocks adapts community-mapped streets and building footprints from Brooklyn, New York into a playable arena, with authored cover, capture points, spawn lanes, and a matching minimap.
 
-The Loadout screen includes six ready-made classes, independent primary and sidearm choices, and a gunsmith for each weapon. Choose an optic, muzzle, and magazine; each changes weapon handling in play. Original procedural attachment models update on the first-person weapon and in the live gunsmith preview. The build saves automatically with the rest of the local setup. Three sidearms are available: the Warden P11, automatic Rivet K9, and hard-hitting Morrow .44.
+The Loadout screen includes six ready-made classes, independent primary and sidearm choices, and a gunsmith for each weapon. Choose an optic, muzzle, and magazine; each changes weapon handling in play. Original procedural attachment models update on the first-person weapon and in the live gunsmith preview, and selected optics replace factory optics where present. Suppressors sharply reduce the player's shot audio and AI hearing range. The build saves automatically with the rest of the local setup. Three sidearms are available: the Warden P11, automatic Rivet K9, and hard-hitting Morrow .44.
 
 ### Map data and attribution
 

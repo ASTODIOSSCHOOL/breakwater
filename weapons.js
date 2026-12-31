@@ -50,7 +50,7 @@
       if (slot === 'optic' && option.id === 'reflex') { weapon.ads *= 0.92; weapon.sp[1] *= 0.88; }
       if (slot === 'optic' && option.id === 'prism') { weapon.ads *= 1.16; weapon.fov = Math.max(15, weapon.fov - 8); weapon.range[1] *= 1.08; }
       if (slot === 'muzzle' && option.id === 'compensator') { weapon.rec[0] *= 0.78; weapon.rec[1] *= 0.9; }
-      if (slot === 'muzzle' && option.id === 'suppressor') { weapon.noise = 0.42; weapon.range[1] *= 0.9; }
+      if (slot === 'muzzle' && option.id === 'suppressor') { weapon.noise = 0.12; weapon.range[1] *= 0.9; }
       if (slot === 'magazine' && option.id === 'extended') { weapon.mag = Math.ceil(weapon.mag * 1.3); weapon.reload *= 1.12; weapon.empty *= 1.12; weapon.move *= 0.97; }
       if (slot === 'magazine' && option.id === 'quick') { weapon.mag = Math.max(1, Math.floor(weapon.mag * 0.9)); weapon.reload *= 0.78; weapon.empty *= 0.78; }
     }
@@ -437,7 +437,7 @@
       f.use('ch').ext('y', [[-7, 88, 1], [7, 88, 1], [8, 101, 2], [23, 100, 2], [24.5, 105, 2], [20, 113, 4], [9, 117, 3], [-9, 117, 3], [-20, 113, 4], [-24.5, 105, 2], [-23, 100, 2], [-8, 101, 2]], 55.6, 63.2, 1.4, 'alu2'); if (hi) for (const s of SD) for (let i = 0; i < 4; i++) f.at(s * (13 + i * 2.8), 59.4, 114.4 - i * 1.0, 0, s * 24, 0, g => g.bx(0, 0, 0, 1.2, 6.4, 2.4, 0.35, 'alu2'));
       f.use('mag'); magazine(f, { y: 8, z: -80, a: 4, arc: 21, len: 176, w: 23.4, d: 57, r: 2.4, mat: 'poly', ribs: [[82, 90], [98, 106], [114, 122], [130, 138], [146, 154]], rh: 1.1 });
       onMag(f, 178, g => { g.bx(0, 0, -0.5, 28.5, 8, 64, 2.4, 'poly2'); g.bx(0, -5, 14, 18, 3, 26, 1.2, 'rub'); }); if (hi) { onMag(f, 0, g => { g.round(-3, 3, 27, 0.98, 'rifle', 14); g.round(4, -5.6, 27, 0.98, 'rifle', 12); for (const s of SD) g.bx(s * 9.8, 3, 6, 2.2, 8, 36, 0.8, 'poly'); }); for (const s of SD) { onMag(f, 118, g => { g.bx(s * 11.9, 0, 9, 1.0, 74, 7, 0.4, 'smoke'); }); for (let i = 0; i < 8; i++) onMag(f, 86 + i * 9.2, g => g.bx(s * 12.35, 0, 9, 0.5, 5.2, 5, 0.2, 'brass')); } f.mark('rounds', -13.2, -98, -101, 7, 'L', -12); }
-      f.use('body'); const eye = reflex(f, -34, 73, 0) / 1000; Object.assign(f.meta, { muzzle: [0, 0.038, -0.570], eye, left: [0, 0.034, -0.262, 0.030], magP: [0, -0.10, -0.095], port: [0.02, 0.042, -0.03] });
+      f.use('optic'); const eye = reflex(f, -34, 73, 0) / 1000; f.use('body'); Object.assign(f.meta, { muzzle: [0, 0.038, -0.570], eye, left: [0, 0.034, -0.262, 0.030], magP: [0, -0.10, -0.095], port: [0.02, 0.042, -0.03] });
     };
 
     // ================================================================ DRAVIK 74: stamped steel rifle with laminated wood, open sights
@@ -512,7 +512,7 @@
       f.use('bolt'); f.lathe(0, 36, [[-86, 0], [-86, 11.6, 0.8], [-24, 11.6, 0.8], [-24, 0]], 'bright', 24); if (hi) f.bx(10.6, 36, -50, 2, 6, 32, 0.6, 'dsteel');
       f.use('ch'); f.at(-16.6, 45, -140, 0, -90, 0, g => { g.lathe(0, 0, [[0, 3.6], [8, 3.4], [16, 4.8, 1], [25, 5.4, 1.4], [27, 4.4, 1], [27, 0]], 'steel', 20); if (hi) for (let i = 0; i < 4; i++) g.pipe(0, 0, 15.6 + i * 2.6, 16.8 + i * 2.6, 5.9, 4, 'steel', 20, 0.3); });
       f.use('mag'); magazine(f, { y: -12, z: -129, a: -1, arc: 7, len: 184, w: 21, d: 43, r: 2.4, mat: 'steel', ribs: [[62, 70], [80, 88], [98, 106], [116, 124], [134, 142], [152, 160]], rh: 0.7 }); onMag(f, 185, g => { g.bx(0, 0, 0, 27, 9, 51, 2.4, 'poly'); g.bx(0, -5.4, 0, 16, 3, 24, 1, 'rub'); }); if (hi) { onMag(f, 0, g => { g.round(-1.5, 3, 15, 1, 'pistol', 16); for (const s of SD) g.bx(s * 9, 3, 2, 2, 7, 30, 0.7, 'steel'); }); for (let i = 0; i < 7; i++) onMag(f, 66 + i * 14, g => { for (const s of SD) g.side(s * 10.7, 0, 13, 2.0, 0.5, 'brass', s, 12, 0); }); }
-      f.use('body'); const eye = holo(f, -30, 67) / 1000; Object.assign(f.meta, { muzzle: [0, 0.030, -0.43], eye, left: [0, -0.040, -0.268, 0.015], magP: [0, -0.10, -0.13], port: [0.02, 0.038, -0.05] });
+      f.use('optic'); const eye = holo(f, -30, 67) / 1000; f.use('body'); Object.assign(f.meta, { muzzle: [0, 0.030, -0.43], eye, left: [0, -0.040, -0.268, 0.015], magP: [0, -0.10, -0.13], port: [0.02, 0.038, -0.05] });
     };
 
     // ================================================================ BREAKER 12: pump shotgun with heat shield, side saddle and ghost ring
@@ -571,7 +571,7 @@
       // feed cover (hinged at the front)
       f.use('cover').ext('z', [[-22.4, 43], [22.4, 43], [22.4, 54, 3], [15, 70, 6], [-15, 70, 6], [-22.4, 54, 3]], -160, 96, 1.6, 'alu'); f.rail(-138, 78, 79, 'alu'); f.ext('z', [[-12, 68], [12, 68], [9.4, 73], [-9.4, 73]], -140, 80, 0.5, 'alu'); f.ext('x', [[92, 46, 2], [112, 46, 3], [116, 52, 4], [110, 58, 4], [92, 60, 2]], -13, 13, 1.4, 'steel');
       if (hi) { for (const s of SD) { for (const z of [-128, -92, -56, 24, 58]) f.ext('x', [[z, 50, 2], [z + 22, 50, 2], [z + 19, 61, 2], [z + 3, 61, 2]], s * 20.4 - 1.6, s * 20.4 + 1.6, 0.8, 'alu'); f.side(s * 22, 47, -156, 5.2, 2.6, 'steel', s, 20, 0.8); f.screw(s * 22.4, 48, 84, 2.4, s, 'torx'); } f.bx(-6, 42, -40, 10, 4, 70, 0.8, 'dsteel'); f.bx(8, 42.4, -40, 6, 3, 90, 0.6, 'steel'); f.top(-6, 40.6, -14, 4, 2, 'bright', 16); f.cord([[-14, 41, -120, 1.6], [2, 41, -80, 1.6], [-12, 41, -30, 1.6], [4, 41, 20, 1.6], [0, 41, 70, 1.6]], 'bright', 8); f.mark('arrow', 0, 0, 0, 0.01, 'T'); }
-      const eye = reflex(f, 6, 79, 0) / 1000;
+      f.use('optic'); const eye = reflex(f, 6, 79, 0) / 1000; f.use('body');
       // ammunition box and belt
       f.use('mag'); f.bx(-20, -96, -46, 82, 104, 126, 7, 'grn'); f.bx(-20, -45, -46, 74, 9, 116, 2.4, 'poly'); if (hi) { f.bx(-20, -40, -46, 40, 4, 80, 1, 'black'); for (const s of SD) { f.ext('x', [[-98, -58, 5], [6, -58, 5], [6, -136, 5], [-98, -136, 5]], -20 + s * 41 - 1, -20 + s * 41 + 1.0, 0.8, 'grn'); f.bx(-20 + s * 26, -96, 17.4, 9, 86, 2, 0.7, 'strap'); f.bx(-20 + s * 26, -96, -109.4, 9, 86, 2, 0.7, 'strap'); } f.bx(-20, -148.6, -46, 86, 4, 130, 1.6, 'poly'); f.mark('boxlbl', -62.3, -88, -46, 62, 'L'); f.mark('boxlbl', -20, -84, 17.6, 50, 'B'); f.bx(-20, -58, 18, 26, 12, 3, 1, 'steel'); f.bx(-62, -52, -46, 4, 7, 30, 1.2, 'poly'); f.cord([[-52, -38, 10, 3], [-46, -30, 10, 3], [-20, -28, 10, 3], [6, -30, 10, 3], [12, -38, 10, 3]], 'strap', 10, 0.5); }
       f.use('belt'); const B = [[-22, 44, 0], [-34.5, 41, 16], [-45, 33.6, 40], [-52, 23, 62], [-55.4, 10.4, 80], [-55.6, -2.6, 92], [-53, -15.4, 104], [-48, -27.4, 116], [-41, -38.4, 124]]; for (const [x, y, r] of [[4, 47.5, 0], [-9, 47.2, 0], ...B]) f.at(x, y, -12, 0, 0, r, g => { if (hi) { g.lathe(0, 0, [[-68, 0], [-67, 1.4, 0.6], [-56, 4.0, 3], [-46, 4.6]], 'copper', 14); g.lathe(0, 0, [[-48, 4.9], [-40, 5.0], [-37, 6.6, 1], [-2, 6.9], [-1, 6.1, 0.3], [0, 7, 0.3], [1.6, 7, 0.3], [1.6, 0]], 'brass', 16); g.pipe(0, 0, -26, -10, 7.8, 6.6, 'steel', 14, 0.3); g.bx(6.6, 0, -18, 6.4, 2.2, 9, 0.5, 'steel'); } else g.cyl(0, 0, -62, 1, 6, 'brass', 6); });
@@ -675,13 +675,21 @@
     const meta = BW.gunModel(id).meta, f = new Forge(true), pistol = W[id].pistol;
     if (slot === 'optic') {
       const y = (meta.lens ? meta.lens.y : meta.eye) * 1000, z = (meta.lens ? meta.lens.z : -0.035) * 1000;
-      if (option === 'reflex') { reflex(f, z + 13, y - 31.5, 0); return { geometry: f.geo('body'), lens: f.meta.lens }; }
+      if (option === 'reflex') {
+        f.rail(z - 12, z + 12, y - 15, 'steel');
+        f.bx(0, y - 14, z, 20, 2, 15, 0.5, 'poly2');
+        f.bx(-10.5, y, z, 1.6, 20, 2, 0.3, 'poly2'); f.bx(10.5, y, z, 1.6, 20, 2, 0.3, 'poly2');
+        f.bx(0, y + 9.5, z, 23, 1.5, 2, 0.3, 'poly2');
+        return { geometry: f.geo('body'), lens: { y: y / 1000, z: z / 1000, w: 0.020, h: 0.018, kind: 'dot' } };
+      }
       if (option === 'prism') {
-        f.rail(z - 28, z + 24, y - 18, 'steel');
-        f.lathe(0, y, [[z + 27, 4], [z + 23, 9], [z + 17, 11], [z - 17, 11], [z - 23, 9], [z - 27, 4]], 'poly2', 28);
-        f.lathe(0, y, [[z + 25, 8], [z + 27, 8], [z + 27, 4], [z + 25, 4]], 'alu', 28);
-        f.lathe(0, y, [[z - 25, 8], [z - 27, 8], [z - 27, 4], [z - 25, 4]], 'alu', 28);
-        return { geometry: f.geo('body'), lens: { y: y / 1000, z: z / 1000, w: 0.018, h: 0.018, kind: 'dot' } };
+        f.rail(z - 22, z + 22, y - 17, 'steel');
+        f.bx(0, y - 8, z, 22, 10, 28, 0.8, 'poly2');
+        f.bx(0, y - 1, z, 14, 8, 20, 0.6, 'steel');
+        f.lathe(0, y, [[z + 24, 8], [z + 21, 12], [z - 21, 12], [z - 24, 8]], 'poly2', 12);
+        f.lathe(0, y, [[z + 22, 11], [z + 24, 11], [z + 24, 8], [z + 22, 8]], 'steel', 12);
+        f.lathe(0, y, [[z - 22, 11], [z - 24, 11], [z - 24, 8], [z - 22, 8]], 'steel', 12);
+        return { geometry: f.geo('body'), lens: { y: y / 1000, z: z / 1000, w: 0.021, h: 0.021, kind: 'prism' } };
       }
     } else if (slot === 'muzzle') {
       const [x, y, z] = meta.muzzle.map(v => v * 1000), r = pistol ? 7.5 : 10.5;

@@ -1,0 +1,38 @@
+{
+  "name": "breakwater-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Desktop edition of the Breakwater FPS",
+  "main": "desktop.cjs",
+  "scripts": {
+    "desktop": "electron .",
+    "dist:win": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "45.8.3",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.breakwater.game",
+    "productName": "Breakwater",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "desktop.cjs",
+      "index.html",
+      "style.css",
+      "*.js",
+      "three.LICENSE.txt",
+      "README.md"
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    }
+  }
+}

@@ -83,7 +83,7 @@
 
     // ================================================================ shooting
     fire(a, ox, oy, oz, dx, dy, dz) {
-      const w = a.isPlayer ? a.w : BW.WEAPONS[a.wep]; a.lastShot = this.time; const mz = a.isPlayer ? BW.vm.muzzleW : a.body.muzzle, n = w.pellets || 1; BW.A.shot(a.wep, mz.x, mz.y, mz.z, !!a.isPlayer); if (!a.isPlayer) BW.FX.muzzle(mz.x, mz.y, mz.z, dx, dy, dz, a.wep, false); this.noise(ox, oy, oz, (w.snd === 'smg' ? 22 : w.pistol ? 45 : 70) * (w.noise || 1), a, 'shot'); let any = false;
+      const w = a.isPlayer ? a.w : BW.WEAPONS[a.wep]; a.lastShot = this.time; const mz = a.isPlayer ? BW.vm.muzzleW : a.body.muzzle, n = w.pellets || 1; BW.A.shot(a.wep, mz.x, mz.y, mz.z, !!a.isPlayer, w.noise || 1); if (!a.isPlayer) BW.FX.muzzle(mz.x, mz.y, mz.z, dx, dy, dz, a.wep, false); this.noise(ox, oy, oz, (w.snd === 'smg' ? 22 : w.pistol ? 45 : 70) * (w.noise || 1), a, 'shot'); let any = false;
       if (n > 1) { const sp = (a.isPlayer ? a.pelletSpread : 3.1) * D2R, h = Math.hypot(dx, dz) || 1e-4, rx = -dz / h, rz = dx / h, uy = h, ax = -dx * dy / h, az = -dz * dy / h; for (let i = 0; i < n; i++) { const an = Math.random() * PI * 2, r = Math.sqrt((i + Math.random()) / n) * Math.tan(sp), c = Math.cos(an) * r, s = Math.sin(an) * r; let x = dx + rx * c + ax * s, y = dy + uy * s, z = dz + rz * c + az * s; const l = Math.hypot(x, y, z); if (this._ray(a, w, ox, oy, oz, x / l, y / l, z / l, mz, i)) any = true; } }
       else any = this._ray(a, w, ox, oy, oz, dx, dy, dz, mz, 0); if (a.isPlayer && any) this.stats.hits++;
     }

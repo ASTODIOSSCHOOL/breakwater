@@ -291,8 +291,9 @@
     hit: [[0.18, 0, -0.35, -1.1, -2.2], [0.598, -0.10, 0.55, 1.6, -1.2], [0.685, -0.04, 0.42, 1.1, 0.8], [0.85, 0.16, -0.1, -0.9, 2.2]], ev: [[0.19, 'magout'], [0.60, 'magin'], [0.85, 'bolt']] };
 
   // ---- DRAVIK: magazine rocks out forwards, the right hand works the bolt handle
+  // Keep the long rear stock clear of the viewmodel camera during ADS.
   CFG.dravik = {
-    hip: [96, -126, -330, 0.8, 2.4, -1.4, 56], az: -0.130, av: 46, near: 0.17, rec: [0.72, 0.13, 1.65, 0.75, 2.4], flash: 1, trig: [0, -43, -35], thumb: [-25, -34, -6], throw: 0.052,
+    hip: [96, -126, -330, 0.8, 2.4, -1.4, 56], az: -0.28, av: 46, near: 0.10, rec: [0.72, 0.13, 1.65, 0.75, 2.4], flash: 1, trig: [0, -43, -35], thumb: [-25, -34, -6], throw: 0.052,
     rh: rhGrip({ c: [1, -38, 43] }), lh: wrap(0, 8, -240, 23, 250, 44, { pose: POSE.relax, thumbAt: [-34, 14, -286] }),
     T: { mag: { c: [-11, -92, -124], l: [0, -17, -74], d: [-0.55, -0.12, -0.83], t: [-0.1, 0.96, -0.24], p: 'relax', solve: 1, parts: ['mag'] }, magRock: { rel: 'mag', o: [0, -3, -3], r: [17, 0, 0], pv: [0, -16, -120] }, magOut: { rel: 'mag', o: [-4, -74, -52], r: [26, 0, 0] },
       rack: { right: 1, c: [27, 38, -56], hk: 4, d: [0.35, -0.10, -0.93], t: [0.18, 0.98, -0.04], p: 'hook' }, rack1: { right: 1, rel: 'rack', o: [2, 0, 52] }, rackOff: { right: 1, rel: 'rack', o: [34, -4, 66] } },
@@ -402,14 +403,18 @@
       a = clamp(a, 0.0, 1.0); c = mix(vec3(1.0, 0.20, 0.03), vec3(1.0, 0.62, 0.22), smoothstep(0.05, 0.5, a)); c = mix(c, vec3(1.0, 0.93, 0.78), smoothstep(0.45, 0.95, a)); gl_FragColor = vec4(c * uPow * (0.4 + a), a * uLife); }`;
   const SM_VS = 'uniform float uTime, uK; uniform vec3 uUp, uDr; varying vec2 vU; void main(){ vU = uv; float h = uv.y; vec4 o = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0); vec3 up = (viewMatrix * vec4(uUp, 0.0)).xyz; float t = uTime * 2.3; vec3 c = o.xyz + up * h * 0.17 + (viewMatrix * vec4(uDr, 0.0)).xyz * h * h; c.x += (sin(t + h * 7.0) * 0.010 + sin(t * 0.63 + h * 13.0) * 0.006) * h; c.x += position.x * (0.006 + h * 0.040); gl_Position = projectionMatrix * vec4(c, 1.0); }';
   const SM_FS = 'uniform sampler2D uNoise; uniform float uTime, uK; uniform vec3 uCol; varying vec2 vU; void main(){ float n = texture2D(uNoise, vec2(vU.x * 0.10 + 0.2, vU.y * 0.42 - uTime * 0.33)).g, m = texture2D(uNoise, vec2(vU.x * 0.23, vU.y * 0.9 - uTime * 0.6)).b; float e = 1.0 - abs(vU.x * 2.0 - 1.0); float a = smoothstep(0.0, 0.6, e) * smoothstep(0.30, 0.75, n * 0.65 + m * 0.4) * smoothstep(0.0, 0.05, vU.y) * smoothstep(1.0, 0.25, vU.y); gl_FragColor = vec4(uCol, a * uK * 0.55); }';
-  // Collimated reticle: drawn along the bore direction, so it stays on target when the gun moves. Thin film tint and a faint sky reflection on the glass.
+  // Keep the glass subtle and the illuminated reticle centered on the bore.
   const LENS_FS = `varying vec3 vP; varying vec2 vU; uniform vec3 uF, uR, uUp, uSky; uniform float uHolo, uOn;
-    void main(){ vec3 r = normalize(vP), d = r / max(dot(r, uF), 0.01) - uF; vec2 p = vec2(dot(d, uR), dot(d, uUp)); float l = length(p), w = fwidth(l) * 0.75, a = 0.0, g = 0.0, k = 0.0;
-      if (uHolo > 0.5) { a += smoothstep(0.0021 + w, 0.0021 - w, l); a += smoothstep(0.0008 + w, 0.0008 - w, abs(l - 0.0195)); k = max(smoothstep(0.0062, 0.0022, l), smoothstep(0.0042, 0.0008, abs(l - 0.0195))) * 0.55; vec2 q = abs(p); float ax = min(q.x, q.y), lo = max(q.x, q.y); a += smoothstep(0.0008 + w, 0.0008 - w, ax) * smoothstep(0.0168 - w, 0.0168 + w, lo) * smoothstep(0.0245 + w, 0.0245 - w, lo); g = exp(-pow((l - 0.0195) / 0.0022, 2.0)) * 0.10 + exp(-l * l / 0.000012) * 0.22; }
-      else { a += smoothstep(0.0034 + w, 0.0034 - w, l); g = exp(-l * l / 0.000030) * 0.16; k = smoothstep(0.0090, 0.0034, l) * 0.62; }
-      a = clamp(a, 0.0, 1.0) * uOn; g *= uOn; k *= uOn; vec2 e = abs(vU - 0.5) * 2.0; float edge = smoothstep(0.80, 1.0, max(e.x, e.y)), nv = abs(dot(r, uF)), fr = pow(1.0 - nv, 3.0);
-      float st = smoothstep(0.10, 0.0, abs(vU.x * 0.7 + vU.y - 1.22)) * 0.05; vec3 film = mix(vec3(0.05, 0.10, 0.16), vec3(0.20, 0.07, 0.13), smoothstep(0.1, 0.95, vU.y + (vU.x - 0.5) * 0.4)); float base = 0.055 + edge * 0.18 + fr * 0.5 + st;
-      vec3 col = film * uSky * (0.55 + fr * 2.0) + uSky * st; float A = clamp(max(max(base, k), a), 0.02, 1.0); float lit = clamp(dot(uSky, vec3(0.33)), 0.5, 1.6); vec3 em = mix(vec3(1.55, 0.006, 0.004), vec3(2.2, 0.05, 0.03), smoothstep(0.0022, 0.0, l)) * lit; gl_FragColor = vec4((col * base * 3.0 * (1.0 - a) + em * a + vec3(1.0, 0.03, 0.01) * g * (1.0 - a)) / A, A); }`;
+    void main(){ vec3 r = normalize(vP), d = r / max(dot(r, uF), 0.01) - uF; vec2 p = vec2(dot(d, uR), dot(d, uUp)); float rad = length(p), aa = max(fwidth(rad), 0.0005);
+      float dotMark = 1.0 - smoothstep(0.0018 - aa, 0.0018 + aa, rad);
+      float crossX = (1.0 - smoothstep(0.0007, 0.0014, abs(p.x))) * (1.0 - smoothstep(0.007, 0.009, abs(p.y)));
+      float crossY = (1.0 - smoothstep(0.0007, 0.0014, abs(p.y))) * (1.0 - smoothstep(0.007, 0.009, abs(p.x)));
+      float aperture = uHolo > 1.5 ? 1.0 - smoothstep(0.95, 1.0, length((vU - 0.5) * 2.0)) : 1.0;
+      float reticle = max(dotMark, max(crossX, crossY));
+      float glass = 0.035 * aperture * uOn, mark = clamp(reticle, 0.0, 1.0) * aperture * uOn;
+      vec3 tint = mix(vec3(0.045, 0.075, 0.10), vec3(0.075, 0.045, 0.07), smoothstep(0.15, 0.85, vU.y));
+      vec3 red = vec3(1.65, 0.012, 0.008) * clamp(dot(uSky, vec3(0.33)), 0.65, 1.4);
+      gl_FragColor = vec4(tint * (0.55 + dot(uSky, vec3(0.33))) + red * mark, glass + mark); }`;
 
   // ------------------------------------------------------------------ helpers
   const FWD = new V3(0, 0, -1), spring = (s, k, d, dt) => { s.v += (-k * s.x - d * s.v) * dt; s.x += s.v * dt; };
@@ -475,25 +480,30 @@
         const R = (p, q, pose) => ({ p: new V3(...p), q: new QT().setFromEuler(new THREE.Euler(...q)), pose: Float32Array.from(POSE[pose]), sp: 1 }); T.pouch = R([-0.17, -0.47, -0.22], [0.9, -0.2, 0.3], 'relax'); T.swing = R([-0.17, -0.27, -0.30], [0.2, -0.3, 1.1], 'fist'); if (C.shell) { HOLD.shell.q.copy(T.load0.q).invert(); HOLD.shell.p.set(...C.shell.at).multiplyScalar(0.001).sub(T.load0.p).applyQuaternion(HOLD.shell.q); } T.magInv = T.mag ? new THREE.Matrix4().compose(T.mag.p, T.mag.q, ONE).invert() : null;
       }
       const T = C.TT, tw = SUN.dir, vol = makeVolume(b => { for (const k in hi) if (!/^(mk|glass)/.test(k)) splat(b, k === 'mag' ? 1 : 0, hi[k].attributes.position.array, hi[k].index.array); for (const [h, ch, left] of [[T.hold, 2, true], [T.grip, 3, false]]) { const m = new THREE.Matrix4().compose(h.p, h.q, new V3(left ? -0.001 : 0.001, 0.001, 0.001)), F = fk(h.pose, []), C5 = chainPts(F); C5.forEach((c, i) => { const D = i < 4 ? FI[i] : TH, w = c.map(p => p.clone().applyMatrix4(m)); for (let j = 0; j < 3; j++) splatCapsule(b, ch, w[j], w[j + 1], D.r[j] * 0.00095, D.r[j + 1] * 0.00095); if (i < 4) splatCapsule(b, ch, new V3(-15 + i * 9.5, 0, -14).applyMatrix4(m), w[0], 0.0145, 0.012); }); } });
-      return this.models[id] = { o, parts, meta: g.meta, vol, C, accessories: {}, accessoryLenses: {} };
+      return this.models[id] = { o, parts, meta: g.meta, vol, C, accessories: {}, accessoryLenses: {}, magazineAccessory: null };
     }
     preload() { for (const id in BW.WEAPONS) { const m = this.model(id); m.o.visible = true; } for (const k in this.pr) this.pr[k].visible = true; this.flash.visible = this.smoke.visible = this.lens.visible = true; if (!this.scr.material.map) { this.scr.material.map = screenTex(); this.scr.material.needsUpdate = true; } }
     refreshTablet() { if (this.scr.material.map) this.scr.material.map.dispose(); this.scr.material.map = screenTex(); this.scr.material.needsUpdate = true; }
     hideAll() { for (const id in this.models) this.models[id].o.visible = false; for (const k in this.pr) this.pr[k].visible = false; }
     set(id, attachments) {
-      this.hideAll(); this.id = id; this.def = BW.configureWeapon(id, attachments); const m = this.m = this.model(id); m.o.visible = true; this.equip = 0; this.slideLock = 0; this.boltT = 1; this.C = Object.assign({}, m.C, { rec: m.C.rec.map((v, i) => v * this.def.rec[i] / BW.WEAPONS[id].rec[i]) }); this.rp = 0; this.heat = 0; G.uVol.value = m.vol;
+      this.hideAll(); this.id = id; this.def = BW.configureWeapon(id, attachments); const m = this.m = this.model(id); m.o.visible = true; this.equip = 0; this.slideLock = 0; this.boltT = 1; this.C = Object.assign({}, m.C, { rec: m.C.rec.map((v, i) => i < this.def.rec.length ? v * this.def.rec[i] / BW.WEAPONS[id].rec[i] : v) }); this.rp = 0; this.heat = 0; G.uVol.value = m.vol;
       let l = m.meta.lens;
+      if (m.parts.optic) m.parts.optic.visible = !(attachments && attachments.optic && attachments.optic !== 'factory');
       for (const key in m.accessories) m.accessories[key].visible = false;
       for (const slot in BW.ATTACHMENTS) {
         const option = attachments && attachments[slot] || 'factory'; if (option === 'factory') continue;
         const key = slot + ':' + option; let accessory = m.accessories[key];
         if (!accessory) {
           const visual = BW.weaponAttachmentGeometry(id, slot, option); accessory = new THREE.Mesh(visual.geometry, this.mat); accessory.frustumCulled = false;
-          (slot === 'magazine' && m.parts.mag ? m.parts.mag : m.o).add(accessory); m.accessories[key] = accessory; m.accessoryLenses[key] = visual.lens;
+          if (slot === 'magazine') {
+            accessory.matrixAutoUpdate = false;
+            m.o.add(accessory);
+          } else m.o.add(accessory);
+          m.accessories[key] = accessory; m.accessoryLenses[key] = visual.lens;
         }
-        accessory.visible = true; if (slot === 'optic') l = m.accessoryLenses[key];
+        accessory.visible = true; if (slot === 'optic') l = m.accessoryLenses[key]; else if (slot === 'magazine') m.magazineAccessory = accessory;
       }
-      this.lens.visible = !!l; m.o.add(this.lens); if (l) { this.lens.position.set(0, l.y, l.z); this.lens.scale.set(l.w, l.h, 1); this.lens.material.uniforms.uHolo.value = l.kind === 'holo' ? 1 : 0; }
+      this.lens.visible = !!l; if (this.lens.parent !== m.o) m.o.add(this.lens); if (l) { this.lens.position.set(0, l.y, l.z); this.lens.scale.set(l.w, l.h, 1); this.lens.material.uniforms.uHolo.value = l.kind === 'prism' ? 2 : l.kind === 'holo' ? 1 : 0; }
       const z = m.meta.muzzle; this.flash.position.set(z[0], z[1], z[2]); this.smoke.position.set(z[0], z[1] + 0.004, z[2] + 0.008); G.uMuz.value.set(z[0], z[1], z[2]);
     }
     fire(ads) {
@@ -573,7 +583,7 @@
       this.rh.position.copy(Rr.p); this.rh.quaternion.copy(Rr.q); this.H.setPose(Rr.pose); this.eR.set(U.lerp(0.24, 0.20, ads), -0.36, 0.02); this.H.aim(this.eR);
 
       // ---- magazine: seated, falling free or carried by the hand
-      let magW = 1; if (P.mag) { const m = P.mag; m.matrixAutoUpdate = false; if (this.attached && T.magInv) { M1.compose(L.p, L.q, ONE).multiply(T.magInv); M2.compose(gp, gq, ONE).invert(); m.matrix.multiplyMatrices(M2, M1); m.visible = true; magW = 0; } else if (drop >= 0 && at && kp < at[0]) { const q = Math.min(drop, 0.8); Q1.setFromAxisAngle(P1.set(1, 0.15, 0.3).normalize(), -q * 2.6); M2.compose(gp, gq, ONE); M1.compose(P1.set(-0.10 * q, -0.55 * q - 5.2 * q * q, -0.05 * q), Q1, ONE); Q2.copy(gq).invert(); P2.copy(P1).applyQuaternion(Q2); const pv = C.TT.mag.p; M1.compose(P2, Q1, ONE); m.matrix.copy(M1); m.visible = q < 0.45; magW = 0; } else { m.matrix.identity(); m.visible = !(spec && spec.gone && kp > spec.gone[0] && kp < spec.gone[1]); } m.matrixWorldNeedsUpdate = true; }
+      let magW = 1; if (P.mag) { const m = P.mag; m.matrixAutoUpdate = false; if (this.attached && T.magInv) { M1.compose(L.p, L.q, ONE).multiply(T.magInv); M2.compose(gp, gq, ONE).invert(); m.matrix.multiplyMatrices(M2, M1); m.visible = true; magW = 0; } else if (drop >= 0 && at && kp < at[0]) { const q = Math.min(drop, 0.8); Q1.setFromAxisAngle(P1.set(1, 0.15, 0.3).normalize(), -q * 2.6); M2.compose(gp, gq, ONE); M1.compose(P1.set(-0.10 * q, -0.55 * q - 5.2 * q * q, -0.05 * q), Q1, ONE); Q2.copy(gq).invert(); P2.copy(P1).applyQuaternion(Q2); const pv = C.TT.mag.p; M1.compose(P2, Q1, ONE); m.matrix.copy(M1); m.visible = q < 0.45; magW = 0; } else { m.matrix.identity(); m.visible = !(spec && spec.gone && kp > spec.gone[0] && kp < spec.gone[1]); } m.matrixWorldNeedsUpdate = true; if (this.m.magazineAccessory) { this.m.magazineAccessory.matrix.copy(m.matrix); this.m.magazineAccessory.matrixWorldNeedsUpdate = true; } }
       if (P.belt) { P.belt.visible = !(spec && spec.belt && kp > spec.belt[0] && kp < spec.belt[1]); }
 
       // ---- props
@@ -591,7 +601,7 @@
       const Z = SUN.dir; this.sunN = (this.sunN || 0) + 1; if (this.sunN % 3 === 1) this.vis = BW.world.clear(cp.x, cp.y - 0.05, cp.z, cp.x + Z[0] * 60, cp.y - 0.05 + Z[1] * 60, cp.z + Z[2] * 60, BW.F.LIGHT) ? 1 : 0; this.sun = D(this.sun, this.vis, 12, dt); this.R.vmSun.intensity = SUN.power * this.sun; this.R.vmSun.position.set(Z[0], Z[1], Z[2]).multiplyScalar(10);
       M1.compose(gp, gq, ONE); M2.makeRotationFromQuaternion(cam.quaternion).multiply(M1); G.uW2G.value.copy(M2).invert(); G.uSunG.value.set(Z[0], Z[1], Z[2]).transformDirection(G.uW2G.value);
       Q1.copy(gq).invert(); const near = (a, tt) => { P1.copy(a).sub(gp).applyQuaternion(Q1); return Math.exp(-P1.distanceTo(tt.p) * 45); }; P2.copy(T.hold.p); G.uVolW.value.set(1, magW, P.pump ? near(L.p, T.hold) : near(L.p, T.hold), near(Rr.p, T.grip));
-      if (this.lens.visible) { const lu = this.lens.material.uniforms; Q2.copy(gq); if (this.lens.parent !== this.gun && P.cover) Q2.multiply(P.cover.quaternion); lu.uF.value.set(0, 0, -1).applyQuaternion(Q2).lerp(FWD, ads * ads).normalize(); lu.uR.value.set(1, 0, 0).applyQuaternion(Q2); lu.uUp.value.set(0, 1, 0).applyQuaternion(Q2); lu.uSky.value.copy(ir).addScalar(0.15); }
+      if (this.lens.visible) { const lu = this.lens.material.uniforms; Q2.copy(gq); lu.uF.value.set(0, 0, -1).applyQuaternion(Q2).lerp(FWD, ads * ads).normalize(); lu.uR.value.set(1, 0, 0).applyQuaternion(Q2); lu.uUp.value.set(0, 1, 0).applyQuaternion(Q2); lu.uSky.value.copy(ir).addScalar(0.15); }
       this._toWorld(M.muzzle, cam, this.muzzleW); this._toWorld(M.port, cam, this.portW, ads);
     }
     // impulses fired when the reload passes a key time
