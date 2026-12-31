@@ -648,16 +648,91 @@
       f.use('body').lathe(0, 40, [[-205, 8], [-205, 10.2], [-163, 10.2], [-163, 7]], 'poly2', 22);
       Object.assign(f.meta, { muzzle: [0, 0.040, -0.205], magP: [0, -0.10, 0.035] });
     };
-    FORGE.morrow = f => {
-      FORGE.warden(f);
-      f.use('body').lathe(0, 40, [[-188, 9], [-188, 13], [-115, 13], [-115, 10]], 'steel', 28);
-      f.lathe(0, 34, [[-83, 0], [-83, 17], [-50, 18, 1], [-30, 18], [-30, 0]], 'dsteel', 24);
-      if (f.hi) for (let i = 0; i < 6; i++) {
-        const a = i * Math.PI / 3, x = Math.cos(a) * 11.5, y = 34 + Math.sin(a) * 11.5;
-        f.cyl(x, y, -84, -82, 2.2, 'brass', 10);
-      }
-      Object.assign(f.meta, { muzzle: [0, 0.040, -0.188], magP: [0, -0.10, 0.035] });
-    };
+    
+FORGE.morrow = f => {
+  const hi = f.hi;
+
+  // Independent revolver frame — no Warden inheritance.
+  f.use('body');
+
+  // Main frame and top strap.
+  f.ext('x', [
+    [-112, 22], [-112, 43, 2],
+    [-96, 48, 3], [-42, 48, 3],
+    [-27, 40, 2], [-27, 18],
+    [-42, 12, 2], [-83, 13, 2],
+    [-101, 16, 2]
+  ], -13, 13, 2, 'steel');
+
+  // Barrel and muzzle.
+  f.lathe(0, 40, [
+    [-192, 0], [-192, 7.5],
+    [-188, 9], [-119, 9],
+    [-115, 7.5], [-115, 0]
+  ], 'steel', 28);
+
+  f.lathe(0, 40, [
+    [-192, 0], [-192, 5.8],
+    [-188, 5.8], [-188, 0]
+  ], 'black', 20);
+
+  // Revolver cylinder, oriented across the weapon.
+  f.at(0, 36, -78, 0, 90, 0, g => {
+    g.cyl(0, 0, -15, 15, 18, 'dsteel', 36);
+    g.cyl(0, 0, -15.5, -14.8, 17, 'steel', 36);
+    g.cyl(0, 0, 14.8, 15.5, 17, 'steel', 36);
+  });
+
+  // Six visible chamber details on both cylinder faces.
+  if (hi) {
+    for (let i = 0; i < 6; i++) {
+      const a = i * Math.PI / 3;
+      const cy = 36 + Math.sin(a) * 10;
+      const cz = -78 + Math.cos(a) * 10;
+
+      f.at(0, cy, cz, 0, 90, 0, g => {
+        g.cyl(0, 0, -15.7, -15.1, 2.7, 'black', 12);
+        g.cyl(0, 0, 15.1, 15.7, 2.7, 'black', 12);
+      });
+    }
+
+    // Cylinder release and extractor details.
+    f.bx(14, 36, -78, 3, 8, 12, 1, 'alu');
+    f.bx(-14, 36, -78, 3, 8, 12, 1, 'alu');
+
+    // Front and rear iron sights.
+    f.bx(0, 51, -174, 5, 8, 9, 1, 'steel');
+    f.bx(0, 51, -31, 13, 5, 8, 1, 'steel');
+
+    // Hammer.
+    f.ext('x', [
+      [-30, 44], [-20, 54, 2],
+      [-7, 57, 2], [0, 50],
+      [-8, 43]
+    ], -5, 5, 1, 'dsteel');
+
+    // Cylinder fluting and frame pins.
+    for (const s of [-1, 1]) {
+      f.cyl(s * 13, 22, -48, -44, 2, 'steel', 12);
+      f.cyl(s * 13, 22, -105, -101, 2, 'steel', 12);
+    }
+  }
+
+  // Trigger, trigger guard and grip.
+  guard(f, -62, 4, -4, -41, 'steel', 11.5);
+  trigger(f, -6, -20);
+  grip(f, 'stip', { z: 2 });
+
+  // Correct weapon metadata.
+  Object.assign(f.meta, {
+    muzzle: [0, 0.040, -0.192],
+    eye: 0.0612,
+    left: null,
+    magP: [0, -0.10, 0.035],
+    port: [0, 0.040, -0.075]
+  });
+};
+
 
   // ------------------------------------------------------------------ public access
   const cache = {};
