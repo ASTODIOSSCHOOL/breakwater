@@ -357,7 +357,8 @@
       for (const k of [-1, 1]) f.at(-15.4, b + 5.4, z + 5 + k * 6, 0, -90, 0, g => { g.cyl(0, 0, 0, 1.5, 3.5, 'rub', 18, 0.6); }); f.mark('pm', -15.55, b + 9, z + 5, 13, 'L'); f.mark('optic', -15.55, b + 4.6, z - 12, 20, 'L');
       f.cyl(0, b + 11, z + 14, z + 17, 2.6, 'steel', 14); f.cyl(0, b + 11, z + 13.6, z + 13.9, 1.5, 'led', 10); f.bx(0, b + 10.6, z + 14, 9, 1.4, 11, 0.4, 'alu'); f.screwT(9, b + 10, z + 15, 1.7, 'torx'); f.screwT(-9, b + 10, z + 15, 1.7, 'torx');
     }
-    f.meta.lens = { y: c / 1000, z: (zc - 3) / 1000, w: (hw * 2 + 1) / 1000, h: (hh * 2 + 1) / 1000, kind: 'dot' }; return c;
+    // Put the glass on the viewer-facing (+z) rim, not behind the optic housing.
+    f.meta.lens = { y: c / 1000, z: (zc + 9.2) / 1000, w: (hw * 2 + 1) / 1000, h: (hh * 2 + 1) / 1000, kind: 'dot' }; return c;
   }
   function holo(f, z, y) { // boxy holographic sight: protective hood, rear buttons
     mountClamp(f, z + 6, y, 66, 30); const b = y + 7, c = b + 32, hw = 18.5, hh = 15.5, zc = z - 14;
@@ -369,7 +370,8 @@
       for (const s of SD) { f.screw(s * 23.9, b + 17.5, zc - 14, 2.1, s, 'torx'); f.screw(s * 23.9, b + 17.5, zc + 14, 2.1, s, 'torx'); f.at(s * 5.5, b + 8, z + 46.5, -8, 0, 0, g => g.bx(0, 0, 0.4, 8.6, 5.2, 2.2, 1, 'rub')); }
       f.mark('arrow', 0, b + 12.6, z + 46.0, 15, 'B'); f.side(17.4, b + 7, z + 28, 5.6, 5, 'poly', 1, 24, 0.8); f.at(22.4, b + 7, z + 28, 0, 90, 0, g => g.ext('z', gear(16, 5.0, 5.6), 0, 1, 0.3, 'poly')); f.mark('optic2', -17.65, b + 8, z + 20, 27, 'L'); f.mark('caution', 17.65, b + 8, z - 4, 22, 'R'); f.bx(0, b + 15.3, z + 24, 22, 1.2, 24, 0.5, 'poly'); f.bx(0, b + 15.6, z - 30, 12, 0.8, 8, 0.3, 'glass');
     }
-    f.meta.lens = { y: c / 1000, z: (zc - 1) / 1000, w: (hw * 2 + 1) / 1000, h: (hh * 2 + 1) / 1000, kind: 'holo' }; return c;
+    // The holographic window is likewise on the rear (+z) face of the hood.
+    f.meta.lens = { y: c / 1000, z: (zc + 12.2) / 1000, w: (hw * 2 + 1) / 1000, h: (hh * 2 + 1) / 1000, kind: 'holo' }; return c;
   }
   // compact weapon light: axis along z at (x, y), lens at z0 (front)
   function torch(f, x, y, z0, len, r, s) {
