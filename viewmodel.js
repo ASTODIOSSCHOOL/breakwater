@@ -436,7 +436,8 @@
       float facing = clamp(abs(dot(ray, forwardAxis)), 0.0, 1.0);
       float fresnel = pow(1.0 - facing, 3.0);
       float rim = smoothstep(0.52, 1.0, length(uv));
-      float glassAlpha = (0.16 + fresnel * 0.10 + rim * 0.025) * aperture * uOn;
+      // Keep the lens mostly clear: a strong filled coating reads as an opaque black pane.
+      float glassAlpha = (0.035 + fresnel * 0.08 + rim * 0.035) * aperture * uOn;
       float mark = clamp(reticle, 0.0, 1.0) * aperture * uOn;
 
       vec3 skyTint = clamp(uSky * 0.16, vec3(0.0), vec3(0.24));
