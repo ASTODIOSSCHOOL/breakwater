@@ -291,9 +291,8 @@
     hit: [[0.18, 0, -0.35, -1.1, -2.2], [0.598, -0.10, 0.55, 1.6, -1.2], [0.685, -0.04, 0.42, 1.1, 0.8], [0.85, 0.16, -0.1, -0.9, 2.2]], ev: [[0.19, 'magout'], [0.60, 'magin'], [0.85, 'bolt']] };
 
   // ---- DRAVIK: magazine rocks out forwards, the right hand works the bolt handle
-  // Keep the long rear stock clear of the viewmodel camera during ADS.
   CFG.dravik = {
-    hip: [96, -126, -330, 0.8, 2.4, -1.4, 56], az: -0.28, av: 46, near: 0.10, rec: [0.72, 0.13, 1.65, 0.75, 2.4], flash: 1, trig: [0, -43, -35], thumb: [-25, -34, -6], throw: 0.052,
+    hip: [96, -126, -330, 0.8, 2.4, -1.4, 56], az: -0.130, av: 46, near: 0.17, rec: [0.72, 0.13, 1.65, 0.75, 2.4], flash: 1, trig: [0, -43, -35], thumb: [-25, -34, -6], throw: 0.052,
     rh: rhGrip({ c: [1, -38, 43] }), lh: wrap(0, 8, -240, 23, 250, 44, { pose: POSE.relax, thumbAt: [-34, 14, -286] }),
     T: { mag: { c: [-11, -92, -124], l: [0, -17, -74], d: [-0.55, -0.12, -0.83], t: [-0.1, 0.96, -0.24], p: 'relax', solve: 1, parts: ['mag'] }, magRock: { rel: 'mag', o: [0, -3, -3], r: [17, 0, 0], pv: [0, -16, -120] }, magOut: { rel: 'mag', o: [-4, -74, -52], r: [26, 0, 0] },
       rack: { right: 1, c: [27, 38, -56], hk: 4, d: [0.35, -0.10, -0.93], t: [0.18, 0.98, -0.04], p: 'hook' }, rack1: { right: 1, rel: 'rack', o: [2, 0, 52] }, rackOff: { right: 1, rel: 'rack', o: [34, -4, 66] } },
