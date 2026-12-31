@@ -280,7 +280,11 @@
     // a line in the menu footer that the player should notice
     notice(t) { const e = $('.foot em', this.scr.menu); e.textContent = t; e.className = 'warn'; }
     // large studio picture of a gun, rendered by the game itself while loading
-    setGunArt(id, cv) { try { this.css.sheet.insertRule('.gb-' + id + '{background-image:url(' + cv.toDataURL() + ')}', this.css.sheet.cssRules.length); } catch (e) { /* ignore */ } }
+    setGunArt(id, cv) {
+      const selector = '.gb-' + id, image = 'url("' + cv.toDataURL() + '")', rules = this.css.sheet.cssRules;
+      for (let i = 0; i < rules.length; i++) if (rules[i].selectorText === selector) { rules[i].style.backgroundImage = image; return; }
+      this.css.sheet.insertRule(selector + '{background-image:' + image + '}', rules.length);
+    }
     gun(id, big) { return '<i class="gun ' + (big ? 'gb-' : 'gi-') + id + '"></i>'; }
 
     // Nautical chart behind the loading bar; more depth lines appear while loading.
@@ -354,6 +358,7 @@
       }
       const signature = [id, this.activeGunSlot].concat(Object.keys(selectedAttachments).map(k => selectedAttachments[k])).join(':');
       if (this._loShown !== signature) { this._loShown = signature; txt($('#lo-n'), base.name); txt($('#lo-c'), (this.activeGunSlot === 'primary' ? 'PRIMARY' : 'SIDEARM') + ' / ' + base.cls); txt($('#lo-d'), base.desc); const g = $('#lo-g'); g.className = 'gun gb-' + id; void g.offsetWidth; g.classList.add('in'); }
+      if (this.on.preview && this._previewShown !== signature) { this._previewShown = signature; this.on.preview(id, selectedAttachments); }
       const build = Object.keys(selectedAttachments).map(k => { const a = BW.ATTACHMENTS[k].find(item => item.id === selectedAttachments[k]); return a && a.id !== 'factory' ? a.name : 'Factory'; }).join(' / '); txt($('#lo-build'), build);
       const box = $('#lo-s'); if (!box.firstChild) box.innerHTML = weaponStats(w).map(() => '<div class="stat"><div><span></span><b></b></div><div class="m"><i></i></div></div>').join('');
       weaponStats(w).forEach((s, i) => { const r = box.children[i]; $('span', r).textContent = s[0]; $('b', r).textContent = s[2]; $('.m i', r).style.transform = 'scaleX(' + clamp(s[1], 0.05, 1).toFixed(3) + ')'; });

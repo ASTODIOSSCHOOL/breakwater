@@ -670,4 +670,44 @@
       get hi() { if (!hi) { const f = new Forge(true); make(f); hi = {}; for (const k in f.G) if (f.G[k].i.length) hi[k] = f.geo(k); } return hi; }
     };
   };
+  BW.weaponAttachmentGeometry = function (id, slot, option) {
+    if (!W[id]) throw new Error('unknown weapon ' + id);
+    const meta = BW.gunModel(id).meta, f = new Forge(true), pistol = W[id].pistol;
+    if (slot === 'optic') {
+      const y = (meta.lens ? meta.lens.y : meta.eye) * 1000, z = (meta.lens ? meta.lens.z : -0.035) * 1000;
+      if (option === 'reflex') { reflex(f, z + 13, y - 31.5, 0); return { geometry: f.geo('body'), lens: f.meta.lens }; }
+      if (option === 'prism') {
+        f.rail(z - 28, z + 24, y - 18, 'steel');
+        f.lathe(0, y, [[z + 27, 4], [z + 23, 9], [z + 17, 11], [z - 17, 11], [z - 23, 9], [z - 27, 4]], 'poly2', 28);
+        f.lathe(0, y, [[z + 25, 8], [z + 27, 8], [z + 27, 4], [z + 25, 4]], 'alu', 28);
+        f.lathe(0, y, [[z - 25, 8], [z - 27, 8], [z - 27, 4], [z - 25, 4]], 'alu', 28);
+        return { geometry: f.geo('body'), lens: { y: y / 1000, z: z / 1000, w: 0.018, h: 0.018, kind: 'dot' } };
+      }
+    } else if (slot === 'muzzle') {
+      const [x, y, z] = meta.muzzle.map(v => v * 1000), r = pistol ? 7.5 : 10.5;
+      if (option === 'suppressor') {
+        const len = pistol ? 56 : 82;
+        f.lathe(x, y, [[z + 2, r * 0.78], [z, r], [z - 5, r * 1.08], [z - len + 7, r * 1.08], [z - len + 2, r * 0.82], [z - len, r * 0.72]], 'dsteel', 24);
+        f.lathe(x, y, [[z - len + 1, r * 0.8], [z - len, r * 0.65], [z - len - 1, r * 0.65]], 'steel', 24);
+      } else if (option === 'compensator') {
+        const len = pistol ? 23 : 31;
+        f.lathe(x, y, [[z + 2, r * 0.78], [z, r], [z - 5, r * 1.18], [z - len + 3, r * 1.18], [z - len, r * 0.86]], 'steel', 24);
+        for (const side of [-1, 1]) f.bx(x + side * r * 0.72, y + r * 0.66, z - len * 0.45, 3, 3, 9, 0.8, 'dsteel');
+      } else throw new Error('unknown muzzle attachment ' + option);
+      return { geometry: f.geo('body'), lens: null };
+    } else if (slot === 'magazine') {
+      const [x, y, z] = meta.magP.map(v => v * 1000);
+      if (option === 'extended') {
+        const h = pistol ? 22 : 32, w = pistol ? 16 : 22, d = pistol ? 14 : 19;
+        f.bx(x, y - h / 2, z, w, h, d, 1.5, 'poly2');
+        f.bx(x, y - h, z, w + 3, 3, d + 2, 0.8, 'rub');
+      } else if (option === 'quick') {
+        const h = pistol ? 12 : 17;
+        f.bx(x + (pistol ? 8 : 11), y - h / 2, z, 2.4, h, 5, 0.6, 'alu');
+        f.bx(x + (pistol ? 9.5 : 12.5), y - h + 2, z - 1, 2, 4, 3, 0.5, 'brass');
+      } else throw new Error('unknown magazine attachment ' + option);
+      return { geometry: f.geo('body'), lens: null };
+    }
+    throw new Error('unknown weapon attachment: ' + slot + '/' + option);
+  };
 })(globalThis.BW = globalThis.BW || {});

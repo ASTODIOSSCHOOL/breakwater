@@ -475,14 +475,25 @@
         const R = (p, q, pose) => ({ p: new V3(...p), q: new QT().setFromEuler(new THREE.Euler(...q)), pose: Float32Array.from(POSE[pose]), sp: 1 }); T.pouch = R([-0.17, -0.47, -0.22], [0.9, -0.2, 0.3], 'relax'); T.swing = R([-0.17, -0.27, -0.30], [0.2, -0.3, 1.1], 'fist'); if (C.shell) { HOLD.shell.q.copy(T.load0.q).invert(); HOLD.shell.p.set(...C.shell.at).multiplyScalar(0.001).sub(T.load0.p).applyQuaternion(HOLD.shell.q); } T.magInv = T.mag ? new THREE.Matrix4().compose(T.mag.p, T.mag.q, ONE).invert() : null;
       }
       const T = C.TT, tw = SUN.dir, vol = makeVolume(b => { for (const k in hi) if (!/^(mk|glass)/.test(k)) splat(b, k === 'mag' ? 1 : 0, hi[k].attributes.position.array, hi[k].index.array); for (const [h, ch, left] of [[T.hold, 2, true], [T.grip, 3, false]]) { const m = new THREE.Matrix4().compose(h.p, h.q, new V3(left ? -0.001 : 0.001, 0.001, 0.001)), F = fk(h.pose, []), C5 = chainPts(F); C5.forEach((c, i) => { const D = i < 4 ? FI[i] : TH, w = c.map(p => p.clone().applyMatrix4(m)); for (let j = 0; j < 3; j++) splatCapsule(b, ch, w[j], w[j + 1], D.r[j] * 0.00095, D.r[j + 1] * 0.00095); if (i < 4) splatCapsule(b, ch, new V3(-15 + i * 9.5, 0, -14).applyMatrix4(m), w[0], 0.0145, 0.012); }); } });
-      return this.models[id] = { o, parts, meta: g.meta, vol, C };
+      return this.models[id] = { o, parts, meta: g.meta, vol, C, accessories: {}, accessoryLenses: {} };
     }
     preload() { for (const id in BW.WEAPONS) { const m = this.model(id); m.o.visible = true; } for (const k in this.pr) this.pr[k].visible = true; this.flash.visible = this.smoke.visible = this.lens.visible = true; if (!this.scr.material.map) { this.scr.material.map = screenTex(); this.scr.material.needsUpdate = true; } }
     refreshTablet() { if (this.scr.material.map) this.scr.material.map.dispose(); this.scr.material.map = screenTex(); this.scr.material.needsUpdate = true; }
     hideAll() { for (const id in this.models) this.models[id].o.visible = false; for (const k in this.pr) this.pr[k].visible = false; }
     set(id, attachments) {
       this.hideAll(); this.id = id; this.def = BW.configureWeapon(id, attachments); const m = this.m = this.model(id); m.o.visible = true; this.equip = 0; this.slideLock = 0; this.boltT = 1; this.C = Object.assign({}, m.C, { rec: m.C.rec.map((v, i) => v * this.def.rec[i] / BW.WEAPONS[id].rec[i]) }); this.rp = 0; this.heat = 0; G.uVol.value = m.vol;
-      const l = m.meta.lens; this.lens.visible = !!l; if (l) { (m.parts.cover || this.gun).add(this.lens); this.lens.position.set(0, l.y, l.z); this.lens.scale.set(l.w, l.h, 1); this.lens.material.uniforms.uHolo.value = l.kind === 'holo' ? 1 : 0; }
+      let l = m.meta.lens;
+      for (const key in m.accessories) m.accessories[key].visible = false;
+      for (const slot in BW.ATTACHMENTS) {
+        const option = attachments && attachments[slot] || 'factory'; if (option === 'factory') continue;
+        const key = slot + ':' + option; let accessory = m.accessories[key];
+        if (!accessory) {
+          const visual = BW.weaponAttachmentGeometry(id, slot, option); accessory = new THREE.Mesh(visual.geometry, this.mat); accessory.frustumCulled = false;
+          (slot === 'magazine' && m.parts.mag ? m.parts.mag : m.o).add(accessory); m.accessories[key] = accessory; m.accessoryLenses[key] = visual.lens;
+        }
+        accessory.visible = true; if (slot === 'optic') l = m.accessoryLenses[key];
+      }
+      this.lens.visible = !!l; m.o.add(this.lens); if (l) { this.lens.position.set(0, l.y, l.z); this.lens.scale.set(l.w, l.h, 1); this.lens.material.uniforms.uHolo.value = l.kind === 'holo' ? 1 : 0; }
       const z = m.meta.muzzle; this.flash.position.set(z[0], z[1], z[2]); this.smoke.position.set(z[0], z[1] + 0.004, z[2] + 0.008); G.uMuz.value.set(z[0], z[1], z[2]);
     }
     fire(ads) {

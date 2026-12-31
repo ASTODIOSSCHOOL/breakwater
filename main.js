@@ -43,13 +43,13 @@
   }
 
   // Studio picture of the first-person gun model for the menus.
-  let art = null; function gunArt(R, id) {
+  let art = null; function gunArt(R, id, attachments) {
     const w = 1080, h = 380, k = 2, r = R.r, W = w * k, H = h * k; if (!art) {
       const S = new THREE.Scene(); S.environment = R.scene.environment; S.environmentIntensity = 0.75; const L = (c, i, x, y, z) => { const d = new THREE.DirectionalLight(c, i); d.position.set(x, y, z); S.add(d, d.target); }; L(0xfff0da, 4.2, 2, 3.2, -1.2); L(0x9cc4ff, 1.7, 3, 0.4, 2.6); L(0xffb070, 2.2, -0.5, -1.2, -2.4);
       const lut = new Float32Array(65536); for (let i = 0; i < 65536; i++) { const v = THREE.DataUtils.fromHalfFloat(i); lut[i] = v > 0 ? Math.min(v, 4) : 0; } const tm = new Uint8ClampedArray(4097); for (let i = 0; i <= 4096; i++) { let v = i / 1024; v = Math.min(1, v * (2.51 * v + 0.03) / (v * (2.43 * v + 0.59) + 0.14)); tm[i] = 255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * Math.pow(v, 1 / 2.4) - 0.055); }
       art = { S, lut, tm, cam: new THREE.PerspectiveCamera(18, w / h, 0.05, 20), rt: new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 }), px: new Uint16Array(W * H * 4) };
     }
-    const { S, lut, tm, cam, rt, px } = art, vm = BW.vm; vm.set(id); const m = vm.model(id).o, home = m.parent, box = new THREE.Box3(), c = new THREE.Vector3(), z = new THREE.Vector3(); S.add(m); S.updateMatrixWorld(true); m.traverse(o => { if (o.isMesh) { o.geometry.computeBoundingBox(); box.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); } }); box.getCenter(c); box.getSize(z);
+    const { S, lut, tm, cam, rt, px } = art, vm = BW.vm; vm.set(id, attachments); const m = vm.model(id).o, home = m.parent, box = new THREE.Box3(), c = new THREE.Vector3(), z = new THREE.Vector3(); S.add(m); S.updateMatrixWorld(true); m.traverse(o => { if (o.isMesh) { o.geometry.computeBoundingBox(); box.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); } }); box.getCenter(c); box.getSize(z);
     const d = Math.max(z.z * 1.06, z.y * w / h * (BW.WEAPONS[id].pistol ? 1.3 : 1.05)) / (2 * Math.tan(Math.PI / 20) * w / h) + 0.08, a = Math.PI / 2 + 0.36; cam.position.set(c.x + Math.sin(a) * d * 0.989, c.y + 0.149 * d, c.z + Math.cos(a) * d * 0.989); cam.lookAt(c); cam.updateMatrixWorld();
     const cc = r.getClearColor(new THREE.Color()), ca = r.getClearAlpha(); r.setRenderTarget(rt); r.setClearColor(0, 0); r.clear(); r.render(S, cam); r.readRenderTargetPixels(rt, 0, 0, W, H, px); r.setRenderTarget(null); r.setClearColor(cc, ca); home.add(m);
     const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d'), im = g.createImageData(w, h), D = im.data; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const o = ((H - 1 - y * k) * W + x * k) * 4, o2 = o + 4, o3 = o - W * 4, o4 = o3 + 4; const al = lut[px[o + 3]] + lut[px[o2 + 3]] + lut[px[o3 + 3]] + lut[px[o4 + 3]]; if (al < 0.02) continue; const q = (y * w + x) * 4, s = 1024 / al; for (let i = 0; i < 3; i++) D[q + i] = tm[Math.min(4096, (lut[px[o + i]] + lut[px[o2 + i]] + lut[px[o3 + i]] + lut[px[o4 + i]]) * s | 0)]; D[q + 3] = Math.min(255, al * 63.75); }
@@ -71,7 +71,21 @@
     const audio = () => { BW.A.init(); }; const first = () => { audio(); if (hud.screen === 'menu') BW.A.music('menu'); removeEventListener('pointerdown', first); removeEventListener('keydown', first); }; addEventListener('pointerdown', first); addEventListener('keydown', first);
     const pause = () => { if (!G.playing || G.state === 'over' || BW.paused) return; BW.paused = true; hud.show('pause'); }; G.inp.onLost = () => { if (hud.screen === 'game' || hud.screen === 'death') { BW.wasDeath = hud.screen === 'death'; pause(); } };
     const resume = () => { BW.paused = false; hud.show(BW.wasDeath && !G.player.alive ? 'death' : 'game'); BW.wasDeath = false; G.inp.capture(); };
-    hud.on = { start: o => { audio(); BW.paused = false; selectMap(o.map); G.start(o); }, resume, restart: () => { BW.paused = false; G.start(G.opt); }, quit: () => { BW.paused = false; G.quit(); }, loadout: setup => { G.player.loadout = setup.loadout; if (G.opt) Object.assign(G.opt, setup); }, settings: applySettings, respawn: () => G.tryRespawn() };
+    let previewVersion = 0;
+    hud.on = {
+      start: o => { audio(); BW.paused = false; selectMap(o.map); G.start(o); }, resume, restart: () => { BW.paused = false; G.start(G.opt); }, quit: () => { BW.paused = false; G.quit(); },
+      loadout: setup => { G.player.loadout = setup.loadout; if (G.opt) Object.assign(G.opt, setup); }, settings: applySettings, respawn: () => G.tryRespawn(),
+      preview: (id, attachments) => {
+        const version = ++previewVersion;
+        setTimeout(() => {
+          if (version !== previewVersion) return;
+          const active = G.player.slot, activeId = G.player.wep || BW.vm.id || 'corvus';
+          try { hud.setGunArt(id, gunArt(R, id, attachments)); }
+          finally { BW.vm.set(activeId, active && active.attachments); }
+        }, 80);
+      }
+    };
+    hud._syncMenu();
     addEventListener('keydown', e => { if (e.code === 'KeyP' && G.inp.on) G.inp.lost(); }); addEventListener('beforeunload', e => { if (G.playing && G.inp.k.ControlLeft) { e.preventDefault(); e.returnValue = ''; } });
   }
 
