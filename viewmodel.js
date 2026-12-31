@@ -403,18 +403,46 @@
       a = clamp(a, 0.0, 1.0); c = mix(vec3(1.0, 0.20, 0.03), vec3(1.0, 0.62, 0.22), smoothstep(0.05, 0.5, a)); c = mix(c, vec3(1.0, 0.93, 0.78), smoothstep(0.45, 0.95, a)); gl_FragColor = vec4(c * uPow * (0.4 + a), a * uLife); }`;
   const SM_VS = 'uniform float uTime, uK; uniform vec3 uUp, uDr; varying vec2 vU; void main(){ vU = uv; float h = uv.y; vec4 o = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0); vec3 up = (viewMatrix * vec4(uUp, 0.0)).xyz; float t = uTime * 2.3; vec3 c = o.xyz + up * h * 0.17 + (viewMatrix * vec4(uDr, 0.0)).xyz * h * h; c.x += (sin(t + h * 7.0) * 0.010 + sin(t * 0.63 + h * 13.0) * 0.006) * h; c.x += position.x * (0.006 + h * 0.040); gl_Position = projectionMatrix * vec4(c, 1.0); }';
   const SM_FS = 'uniform sampler2D uNoise; uniform float uTime, uK; uniform vec3 uCol; varying vec2 vU; void main(){ float n = texture2D(uNoise, vec2(vU.x * 0.10 + 0.2, vU.y * 0.42 - uTime * 0.33)).g, m = texture2D(uNoise, vec2(vU.x * 0.23, vU.y * 0.9 - uTime * 0.6)).b; float e = 1.0 - abs(vU.x * 2.0 - 1.0); float a = smoothstep(0.0, 0.6, e) * smoothstep(0.30, 0.75, n * 0.65 + m * 0.4) * smoothstep(0.0, 0.05, vU.y) * smoothstep(1.0, 0.25, vU.y); gl_FragColor = vec4(uCol, a * uK * 0.55); }';
-  // Keep the glass subtle and the illuminated reticle centered on the bore.
+  // Shared optic glass: rounded windows for reflex/holo, circular for prism.
+  // The lens stays transparent; only a restrained coating tint and edge reflection are added.
   const LENS_FS = `varying vec3 vP; varying vec2 vU; uniform vec3 uF, uR, uUp, uSky; uniform float uHolo, uOn;
-    void main(){ vec3 r = normalize(vP), d = r / max(dot(r, uF), 0.01) - uF; vec2 p = vec2(dot(d, uR), dot(d, uUp)); float rad = length(p), aa = max(fwidth(rad), 0.0005);
-      float dotMark = 1.0 - smoothstep(0.0018 - aa, 0.0018 + aa, rad);
-      float crossX = (1.0 - smoothstep(0.0007, 0.0014, abs(p.x))) * (1.0 - smoothstep(0.007, 0.009, abs(p.y)));
-      float crossY = (1.0 - smoothstep(0.0007, 0.0014, abs(p.y))) * (1.0 - smoothstep(0.007, 0.009, abs(p.x)));
-      float aperture = uHolo > 1.5 ? 1.0 - smoothstep(0.95, 1.0, length((vU - 0.5) * 2.0)) : 1.0;
+    void main(){
+      vec3 ray = normalize(vP);
+      float forward = max(dot(ray, normalize(uF)), 0.02);
+      vec3 offset = ray / forward - normalize(uF);
+      vec2 p = vec2(dot(offset, normalize(uR)), dot(offset, normalize(uUp)));
+      float rad = length(p);
+      float aa = max(fwidth(rad), 0.00035);
+
+      float dotMark = 1.0 - smoothstep(0.00155 - aa, 0.00155 + aa, rad);
+      float crossX = (1.0 - smoothstep(0.00065, 0.00125, abs(p.x))) * (1.0 - smoothstep(0.0065, 0.0085, abs(p.y)));
+      float crossY = (1.0 - smoothstep(0.00065, 0.00125, abs(p.y))) * (1.0 - smoothstep(0.0065, 0.0085, abs(p.x)));
       float reticle = max(dotMark, max(crossX, crossY));
-      float glass = 0.035 * aperture * uOn, mark = clamp(reticle, 0.0, 1.0) * aperture * uOn;
-      vec3 tint = mix(vec3(0.045, 0.075, 0.10), vec3(0.075, 0.045, 0.07), smoothstep(0.15, 0.85, vU.y));
+
+      vec2 uv = (vU - 0.5) * 2.0;
+      float aperture;
+      if (uHolo > 1.5) {
+        float edge = length(uv);
+        aperture = 1.0 - smoothstep(0.965 - fwidth(edge), 0.965 + fwidth(edge), edge);
+      } else {
+        vec2 q = abs(uv) - vec2(0.91, 0.88);
+        float roundedRect = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.105;
+        float edge = max(fwidth(roundedRect), 0.001);
+        aperture = 1.0 - smoothstep(-edge, edge, roundedRect);
+      }
+
+      float facing = clamp(abs(dot(ray, normalize(uF))), 0.0, 1.0);
+      float fresnel = pow(1.0 - facing, 3.0);
+      float rim = smoothstep(0.55, 1.0, length(uv));
+      float glassAlpha = (0.075 + fresnel * 0.11 + rim * 0.018) * aperture * uOn;
+      float mark = clamp(reticle, 0.0, 1.0) * aperture * uOn;
+
+      vec3 environment = clamp(uSky * 0.22, vec3(0.0), vec3(0.28));
+      vec3 coating = mix(vec3(0.115, 0.145, 0.17), environment + vec3(0.035, 0.045, 0.055), 0.38);
+      vec3 highlight = vec3(0.24, 0.31, 0.36) * (fresnel * 0.65 + rim * 0.10);
       vec3 red = vec3(1.65, 0.012, 0.008) * clamp(dot(uSky, vec3(0.33)), 0.65, 1.4);
-      gl_FragColor = vec4(tint * (0.55 + dot(uSky, vec3(0.33))) + red * mark, glass + mark); }`;
+      gl_FragColor = vec4(coating + highlight + red * mark, glassAlpha + mark);
+    }`;
 
   // ------------------------------------------------------------------ helpers
   const FWD = new V3(0, 0, -1), spring = (s, k, d, dt) => { s.v += (-k * s.x - d * s.v) * dt; s.x += s.v * dt; };
@@ -601,7 +629,7 @@
       const Z = SUN.dir; this.sunN = (this.sunN || 0) + 1; if (this.sunN % 3 === 1) this.vis = BW.world.clear(cp.x, cp.y - 0.05, cp.z, cp.x + Z[0] * 60, cp.y - 0.05 + Z[1] * 60, cp.z + Z[2] * 60, BW.F.LIGHT) ? 1 : 0; this.sun = D(this.sun, this.vis, 12, dt); this.R.vmSun.intensity = SUN.power * this.sun; this.R.vmSun.position.set(Z[0], Z[1], Z[2]).multiplyScalar(10);
       M1.compose(gp, gq, ONE); M2.makeRotationFromQuaternion(cam.quaternion).multiply(M1); G.uW2G.value.copy(M2).invert(); G.uSunG.value.set(Z[0], Z[1], Z[2]).transformDirection(G.uW2G.value);
       Q1.copy(gq).invert(); const near = (a, tt) => { P1.copy(a).sub(gp).applyQuaternion(Q1); return Math.exp(-P1.distanceTo(tt.p) * 45); }; P2.copy(T.hold.p); G.uVolW.value.set(1, magW, P.pump ? near(L.p, T.hold) : near(L.p, T.hold), near(Rr.p, T.grip));
-      if (this.lens.visible) { const lu = this.lens.material.uniforms; Q2.copy(gq); lu.uF.value.set(0, 0, -1).applyQuaternion(Q2).lerp(FWD, ads * ads).normalize(); lu.uR.value.set(1, 0, 0).applyQuaternion(Q2); lu.uUp.value.set(0, 1, 0).applyQuaternion(Q2); lu.uSky.value.copy(ir).addScalar(0.15); }
+      if (this.lens.visible) { const lu = this.lens.material.uniforms; Q2.copy(gq); lu.uF.value.set(0, 0, -1).applyQuaternion(Q2).lerp(FWD, ads * ads).normalize(); lu.uR.value.set(1, 0, 0).applyQuaternion(Q2); lu.uR.value.addScaledVector(lu.uF.value, -lu.uR.value.dot(lu.uF.value)).normalize(); lu.uUp.value.crossVectors(lu.uR.value, lu.uF.value).normalize(); lu.uSky.value.copy(ir).addScalar(0.15); }
       this._toWorld(M.muzzle, cam, this.muzzleW); this._toWorld(M.port, cam, this.portW, ads);
     }
     // impulses fired when the reload passes a key time
